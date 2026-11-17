@@ -358,7 +358,7 @@ class TestMCPTools:
         sent = mock_post.call_args.kwargs.get("json") or mock_post.call_args[1]["json"]
         assert sent["name"] == "ai-congress-2025"
         assert sent["action"] == "CREATE"
-        assert sent["image"] == "docker.io/library/nginx:alpine"
+        assert sent["image"] == "docker.io/nginxinc/nginx-unprivileged:1.31-alpine"
         assert sent["internal_port"] == 8080
         assert sent["cpu"] == "1"
         assert json.loads(result)["id"] == "abc123"
@@ -378,7 +378,7 @@ class TestMCPTools:
         sent = mock_post.call_args.kwargs.get("json") or mock_post.call_args[1]["json"]
         assert sent["name"] == "cms-computer-science"
         assert sent["action"] == "CREATE"
-        assert sent["image"] == "docker.io/library/wordpress:6.4"
+        assert sent["image"] == "harbor.universidad.edu/sic/wordpress:6.8.3-apache-8080"
         assert sent["cpu"] == "500m"
         assert sent["ram"] == "1024Mi"
         assert json.loads(result)["id"] == "def456"
@@ -427,3 +427,9 @@ class TestMCPTools:
         assert "deploy_department_cms" in MCP_TOOL_REGISTRY
         assert "deploy_python_app" in MCP_TOOL_REGISTRY
         assert "delete_university_service" in MCP_TOOL_REGISTRY
+
+
+# ===========================================================================
+# ROBUSTNESS: malformed tool arguments and provider pacing
+# ===========================================================================
+
