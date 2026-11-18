@@ -12,22 +12,31 @@ Components:
   - OpenAILLMClient: OpenAI API client (also compatible with Ollama /v1).
   - AgentOrchestrator: ReAct (Reason + Act) loop that executes tools.
 
-Provider selection (LLM_PROVIDER env var):
-  - 'fake'   → FakeLLMClient (no API key required)
-  - 'ollama' → OllamaLLMClient (requires local Ollama server)
-  - 'openai' → OpenAILLMClient (requires OPENAI_API_KEY)
+Provider selection (LLM_PROVIDER env var, see create_llm_client):
+  - 'fake'    → FakeLLMClient (no API key required)
+  - 'ollama'  → OllamaLLMClient (requires local Ollama server)
+  - 'openai' / 'gemini' / 'groq' / 'mistral' → OpenAILLMClient (OpenAI-compatible APIs)
+  - 'cohere'  → LiteLLMClient (requires COHERE_API_KEY)
 """
 
 from __future__ import annotations
 
+import contextlib
 import json
+import logging
 import os
 import re
+import threading
+import time
 import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
 from app.agent_layer.tools import TOOL_DEFINITIONS, TOOL_REGISTRY
+
+DEFAULT_OLLAMA_MODEL = "hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M"
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Dataclasses
@@ -40,6 +49,164 @@ class ToolCall:
     id: str
     name: str
     arguments: dict
+    # Set when the provider returned arguments that are not a JSON object: the
+    # orchestrator reports it to the model instead of calling the tool with {}.
+    error: str | None = None
+    # Provider-specific fields that must be echoed back in the history, e.g.
+    # Gemini 3's `extra_content.google.thought_signature` (without it the next
+    # request is rejected with HTTP 400).
+    extra: dict = field(default_factory=dict)
+
+
+_STANDARD_TOOL_CALL_KEYS = {"id", "type", "function", "index"}
+
+
+def _provider_extra(tc: object) -> dict:
+    """Non-standard fields of an OpenAI-style tool call, to be sent back unchanged."""
+    dump = getattr(tc, "model_dump", None)
+    data = dump(exclude_none=True) if callable(dump) else {}
+    return {k: v for k, v in data.items() if k not in _STANDARD_TOOL_CALL_KEYS}
+
+
+def _parse_tool_arguments(raw: str | None) -> tuple[dict, str | None]:
+    """Parses the JSON arguments string of an OpenAI-style tool call."""
+    if not raw:
+        return {}, None
+    try:
+        args = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        return {}, f"Invalid JSON in tool arguments ({exc.msg}): {raw[:200]}"
+    if not isinstance(args, dict):
+        return {}, f"Tool arguments must be a JSON object, got: {raw[:200]}"
+    return args, None
+
+
+_REASONING_BLOCK = re.compile(r"<think>.*?(?:</think>|$)", re.DOTALL | re.IGNORECASE)
+
+
+def _strip_reasoning(content: str | None) -> str | None:
+    """
+    Removes the <think>...</think> blocks that reasoning models write inline when
+    their runtime does not separate them: they are not meant for the user. An
+    unterminated block (the token limit cut it) is removed to the end.
+    """
+    if not content or "<think" not in content.lower():
+        return content
+    stripped = _REASONING_BLOCK.sub("", content).strip()
+    return stripped or None
+
+
+# A tool name right before an opening brace, optionally with "(": `name {` or `name({`.
+_TOOL_NAME_BEFORE_ARGS = re.compile(r"\b([A-Za-z_]\w*)\s*\(?\s*$")
+
+
+def _recover_text_tool_calls(
+    content: str | None, tools: list[dict] | None
+) -> tuple[list[ToolCall], str | None]:
+    """Recovers tool calls that a model wrote as JSON text instead of using the API.
+
+    Small local models (e.g. qwen2.5-coder:7b on Ollama) often answer with
+    `{"name": "<tool>", "arguments": {...}}` in the message content, sometimes
+    inside a ```json fence or <tool_call> tags. Some write the tool name followed
+    by its arguments: `deploy_congress_web {"project_name": ...}` (also with
+    parentheses). Only calls to a tool offered in this request whose arguments
+    are a JSON object are accepted; anything else stays as text. The HITL gate is unaffected: a
+    recovered call goes through the same validation and approval as any other.
+
+    Returns:
+        (recovered tool calls, remaining text or None if nothing is left).
+    """
+    if not content or not tools:
+        return [], content
+    names = {t.get("function", {}).get("name") for t in tools}
+    decoder = json.JSONDecoder()
+    calls: list[ToolCall] = []
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    while (start := content.find("{", pos)) != -1:
+        try:
+            obj, end = decoder.raw_decode(content, start)
+        except json.JSONDecodeError:
+            pos = start + 1
+            continue
+        pos = end
+        if not isinstance(obj, dict):
+            continue
+        if obj.get("name") in names:
+            name = obj["name"]
+            args = obj.get("arguments", obj.get("parameters", {}))
+        elif (prefix := _TOOL_NAME_BEFORE_ARGS.search(content, 0, start)) and prefix.group(1) in names:
+            # `tool_name {...}` or `tool_name({...})`: the object is the arguments.
+            name, args = prefix.group(1), obj
+            start = prefix.start(1)
+            closing = re.match(r"\s*\)", content[end:])
+            if closing:
+                end += closing.end()
+                pos = end
+        else:
+            continue
+        if isinstance(args, str):
+            args, error = _parse_tool_arguments(args)
+            if error:
+                continue
+        if not isinstance(args, dict):
+            continue
+        calls.append(ToolCall(id=f"text_{uuid.uuid4().hex[:8]}", name=name, arguments=args))
+        spans.append((start, end))
+    if not calls:
+        return [], content
+    remaining = content
+    for start, end in reversed(spans):
+        remaining = remaining[:start] + remaining[end:]
+    remaining = re.sub(r"```(?:json)?\s*```|</?tool_call>", "", remaining).strip()
+    return calls, remaining or None
+
+
+class _RateLimiter:
+    """Optional minimum interval between calls to a provider (free-tier quotas).
+
+    Configured with LLM_MIN_INTERVAL_SECONDS (default 0 = disabled). It only waits
+    for the time remaining since the previous call, so it adds no latency when
+    calls are already spaced out. Transient 429/5xx errors are handled separately
+    by the SDK retries (LLM_MAX_RETRIES).
+    """
+
+    def __init__(self, min_interval: float | None = None) -> None:
+        self.min_interval = (
+            float(os.getenv("LLM_MIN_INTERVAL_SECONDS", "0"))
+            if min_interval is None
+            else min_interval
+        )
+        self._last_call = float("-inf")
+        self._lock = threading.Lock()
+
+    def wait(self) -> None:
+        if self.min_interval <= 0:
+            return
+        with self._lock:
+            remaining = self._last_call + self.min_interval - time.monotonic()
+            if remaining > 0:
+                time.sleep(remaining)
+            self._last_call = time.monotonic()
+
+
+def _rate_limit_backoff(attempt: int) -> float:
+    """Seconds to wait before retry `attempt` (0-based) after HTTP 429: 5, 10, 20, 40, 60..."""
+    return float(min(60, 5 * 2**attempt))
+
+
+def _max_retries() -> int:
+    return int(os.getenv("LLM_MAX_RETRIES", "5"))
+
+
+def _request_timeout() -> float:
+    """Seconds a single LLM request may take before it is abandoned."""
+    return float(os.getenv("LLM_TIMEOUT_SECONDS", "120"))
+
+
+def _max_tokens() -> int:
+    """Upper bound on generated tokens per call: a looping model cannot hang the chat."""
+    return int(os.getenv("LLM_MAX_TOKENS", "1024"))
 
 
 @dataclass
@@ -282,6 +449,28 @@ class FakeLLMClient(LLMClient):  # pragma: no cover
 # OpenAI LLM Client (compatible with Ollama / LiteLLM)
 # ---------------------------------------------------------------------------
 
+def _recover_rejected_generation(exc: Exception, tools: list[dict] | None) -> AgentResponse | None:
+    """
+    Groq answers HTTP 400 ``tool_use_failed`` when the model wrote its tool call as
+    text it could not parse, and returns that text as ``failed_generation``. The
+    same recovery used for local models extracts the call from it; if nothing
+    can be recovered the caller re-raises the original error.
+    """
+    body = getattr(exc, "body", None)
+    if not isinstance(body, dict):
+        return None
+    nested = body.get("error")
+    error: dict = nested if isinstance(nested, dict) else body
+    generation = error.get("failed_generation")
+    if error.get("code") != "tool_use_failed" or not isinstance(generation, str):
+        return None
+    calls, remaining = _recover_text_tool_calls(generation, tools or [])
+    if not calls:
+        return None
+    logger.warning("Recovered %d tool call(s) from a generation rejected by the provider", len(calls))
+    return AgentResponse(content=remaining, tool_calls=calls)
+
+
 class OpenAILLMClient(LLMClient):  # pragma: no cover
     """
     Real LLM client using the OpenAI API.
@@ -297,10 +486,14 @@ class OpenAILLMClient(LLMClient):  # pragma: no cover
         from openai import OpenAI
 
         self.model = model
+        # The SDK retries 429/5xx with exponential backoff and honours Retry-After.
         self.client = OpenAI(
             base_url=base_url or os.getenv("LLM_BASE_URL", "http://localhost:11434/v1"),
             api_key=api_key or os.getenv("LLM_API_KEY", "ollama"),
+            max_retries=_max_retries(),
+            timeout=_request_timeout(),
         )
+        self._rate_limiter = _RateLimiter()
 
     def chat(
         self,
@@ -310,23 +503,22 @@ class OpenAILLMClient(LLMClient):  # pragma: no cover
         kwargs: dict = {
             "model": self.model,
             "messages": messages,
+            "max_tokens": _max_tokens(),
         }
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
 
-        import time
-        if "gemini" in self.model.lower():
-            # Evitar Rate Limit de 5 RPM en la cuota gratuita de Google AI Studio
-            time.sleep(15)
-        elif "llama" in self.model.lower() and "groq" in str(getattr(self.client, "base_url", "")):
-            # Evitar Rate Limit de 30 RPM en la cuota gratuita de Groq
-            time.sleep(2)
-        elif "mistral.ai" in str(getattr(self.client, "base_url", "")):
-            # Evitar Rate Limit estricto de la cuota gratuita de Mistral ("Le Free Tier")
-            time.sleep(5)
+        import openai
 
-        response = self.client.chat.completions.create(**kwargs)
+        self._rate_limiter.wait()
+        try:
+            response = self.client.chat.completions.create(**kwargs)
+        except openai.BadRequestError as exc:
+            recovered = _recover_rejected_generation(exc, tools)
+            if recovered is None:
+                raise
+            return recovered
         choice = response.choices[0].message
 
         agent_response = AgentResponse(content=choice.content)
@@ -334,16 +526,14 @@ class OpenAILLMClient(LLMClient):  # pragma: no cover
         if choice.tool_calls:
             for tc in choice.tool_calls:
                 # The LLM generates the arguments as a JSON string
-                try:
-                    args = json.loads(tc.function.arguments)
-                except json.JSONDecodeError:
-                    args = {}
-
+                args, error = _parse_tool_arguments(tc.function.arguments)
                 agent_response.tool_calls.append(
                     ToolCall(
                         id=tc.id,
                         name=tc.function.name,
                         arguments=args,
+                        error=error,
+                        extra=_provider_extra(tc),
                     )
                 )
 
@@ -364,6 +554,7 @@ class LiteLLMClient(LLMClient):  # pragma: no cover
         model: str,
     ):
         self.model = model
+        self._rate_limiter = _RateLimiter()
 
     def chat(
         self,
@@ -374,17 +565,31 @@ class LiteLLMClient(LLMClient):  # pragma: no cover
 
         kwargs: dict = {
             "model": self.model,
-            "messages": messages,
+            # Cohere rejects the "name" key on tool results (it is not part of the
+            # OpenAI tool message either): the tool_call_id is what links them.
+            "messages": [
+                {k: v for k, v in m.items() if k != "name"} if m.get("role") == "tool" else m
+                for m in messages
+            ],
         }
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
 
-        import time
-        if "command-r" in self.model.lower():
-            time.sleep(2) # rate limit prevention
-
-        response = litellm.completion(**kwargs)
+        # LiteLLM's own retries fire immediately: on a per-minute quota (Cohere
+        # trial: 20 calls/min) that keeps the window saturated. Back off instead.
+        retries = _max_retries()
+        for attempt in range(retries + 1):
+            self._rate_limiter.wait()
+            try:
+                response = litellm.completion(
+                    **kwargs, num_retries=0, timeout=_request_timeout(), max_tokens=_max_tokens()
+                )
+                break
+            except litellm.RateLimitError:
+                if attempt == retries:
+                    raise
+                time.sleep(_rate_limit_backoff(attempt))
         # pyrefly: ignore [missing-attribute]
         choice = response.choices[0].message
 
@@ -392,16 +597,14 @@ class LiteLLMClient(LLMClient):  # pragma: no cover
 
         if choice.tool_calls:
             for tc in choice.tool_calls:
-                try:
-                    args = json.loads(tc.function.arguments)
-                except json.JSONDecodeError:
-                    args = {}
-
+                args, error = _parse_tool_arguments(tc.function.arguments)
                 agent_response.tool_calls.append(
                     ToolCall(
                         id=tc.id,
                         name=tc.function.name,
                         arguments=args,
+                        error=error,
+                        extra=_provider_extra(tc),
                     )
                 )
 
@@ -419,20 +622,14 @@ class OllamaLLMClient(LLMClient):  # pragma: no cover
     Recommended for institutional environments (universities, public sector)
     where data sovereignty (Zero Data Retention) is mandatory.
 
-    Requires a running Ollama server:
-        ollama serve                    # Start server
-        ollama pull qwen2.5:14b         # Download model (recommended)
-        ollama pull llama3.1            # Alternative with tool_calls support
+    Requires a running Ollama server with the model pulled:
+        ollama serve
+        ollama pull hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M   # default model (OLLAMA_MODEL)
 
-    Recommended models with native tool_calls support by tier:
-        - [Basic]        qwen2.5-coder:7b (8 GB VRAM, good for testing/MVP)
-        - [Intermediate] qwen2.5-coder:14b (16 GB VRAM, optimal balance of speed & reliability)
-        - [Enterprise]   qwen2.5-coder:32b (24 GB VRAM, high reliability, production-grade)
-        - [Enterprise]   llama3.1:70b  (48 GB VRAM, maximum reasoning capacity)
-
-    NOT recommended (tested but prone to cognitive collapse in ReAct loops):
-        - llama3.1:8b   (Frequent JSON schema violations under stress)
-        - mistral:7b    (Attention dilution in multi-turn conversations)
+    Which models handle the agent's conversations, measured on a 6 GB GPU with
+    the chat's prompt and MCP catalog, is in demos/evaluation/ (reproducible
+    with scripts/run_evaluation.sh). Models that write their tool calls as
+    text are covered by the text recovery of the orchestrator.
     """
 
     def __init__(
@@ -449,7 +646,7 @@ class OllamaLLMClient(LLMClient):  # pragma: no cover
                 "pip install ollama"
             ) from exc
 
-        self.model = model or os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b")
+        self.model = model or os.getenv("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
         self.host = host or os.getenv("OLLAMA_HOST", "http://localhost:11434")
 
     def chat(
@@ -464,26 +661,28 @@ class OllamaLLMClient(LLMClient):  # pragma: no cover
         and maps the response back to the common AgentResponse dataclass.
         """
         import copy
-        client = self._ollama.Client(host=self.host)
+        client = self._ollama.Client(host=self.host, timeout=_request_timeout())
 
         # Adapt messages: Ollama Python SDK requires function.arguments to be a dict
         ollama_messages = []
         for m in messages:
             m_copy = copy.deepcopy(m)
-            if "tool_calls" in m_copy and m_copy["tool_calls"]:
+            if m_copy.get("tool_calls"):
                 for tc in m_copy["tool_calls"]:
                     fn = tc.get("function", {})
                     if isinstance(fn.get("arguments"), str):
-                        try:
+                        with contextlib.suppress(json.JSONDecodeError):
                             fn["arguments"] = json.loads(fn["arguments"])
-                        except Exception:
-                            pass
+            if m_copy.get("role") == "tool" and "name" in m_copy:
+                # Ollama links a tool result to its call through "tool_name".
+                m_copy["tool_name"] = m_copy.pop("name")
             ollama_messages.append(m_copy)
 
         # Ollama accepts OpenAI-compatible tool definitions directly
         kwargs: dict = {
             "model": self.model,
             "messages": ollama_messages,
+            "options": {"num_predict": _max_tokens()},
         }
         if tools:
             kwargs["tools"] = tools
@@ -496,20 +695,84 @@ class OllamaLLMClient(LLMClient):  # pragma: no cover
         # Map Ollama tool calls → ToolCall dataclass
         if message.tool_calls:
             for tc in message.tool_calls:
-                try:
-                    args = dict(tc.function.arguments) if tc.function.arguments else {}
-                except (TypeError, AttributeError):
-                    args = {}
+                raw_args = tc.function.arguments
+                error = None
+                if isinstance(raw_args, str):
+                    args, error = _parse_tool_arguments(raw_args)
+                else:
+                    try:
+                        args = dict(raw_args) if raw_args else {}
+                    except (TypeError, ValueError):
+                        args, error = {}, f"Tool arguments must be a JSON object, got: {raw_args!r}"
 
                 agent_response.tool_calls.append(
                     ToolCall(
                         id=f"ollama_{uuid.uuid4().hex[:8]}",
                         name=tc.function.name,
                         arguments=args,
+                        error=error,
                     )
                 )
 
         return agent_response
+
+
+# ---------------------------------------------------------------------------
+# Provider factory (single place where LLM_PROVIDER is interpreted)
+# ---------------------------------------------------------------------------
+
+# provider -> (model env var, default model, API key env var, base URL)
+_OPENAI_COMPATIBLE: dict[str, tuple[str, str, str, str]] = {
+    "openai": ("OPENAI_MODEL", "gpt-4o-mini", "OPENAI_API_KEY", "https://api.openai.com/v1"),
+    "gemini": (
+        "GEMINI_MODEL", "gemini-3.1-flash-lite", "GEMINI_API_KEY",
+        "https://generativelanguage.googleapis.com/v1beta/openai/",
+    ),
+    "groq": ("GROQ_MODEL", "qwen/qwen3.8-27b", "GROQ_API_KEY", "https://api.groq.com/openai/v1"),
+    "mistral": ("MISTRAL_MODEL", "mistral-small-latest", "MISTRAL_API_KEY", "https://api.mistral.ai/v1"),
+}
+PROVIDERS = ("fake", "ollama", *_OPENAI_COMPATIBLE, "cohere")
+
+
+def resolve_model(provider: str) -> str:
+    """Model name that create_llm_client() will use for `provider`."""
+    provider = provider.lower()
+    if provider == "ollama":
+        return os.getenv("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
+    if provider in _OPENAI_COMPATIBLE:
+        model_var, default, _, _ = _OPENAI_COMPATIBLE[provider]
+        return os.getenv(model_var, default)
+    if provider == "cohere":
+        return os.getenv("COHERE_MODEL", "cohere/command-r-plus-08-2024")
+    return "fake"
+
+
+def create_llm_client(provider: str | None = None) -> LLMClient:
+    """Builds the LLM client selected by `provider` (default: LLM_PROVIDER, else 'fake').
+
+    Raises:
+        ValueError: unknown provider or missing API key. A typo must not fall
+            back silently to the fake client: the user would believe a real
+            model is answering.
+    """
+    provider = (provider or os.getenv("LLM_PROVIDER") or "fake").strip().lower()
+    if provider == "fake":
+        return FakeLLMClient()
+    if provider == "ollama":
+        return OllamaLLMClient(model=resolve_model(provider), host=os.getenv("OLLAMA_HOST"))
+    if provider in _OPENAI_COMPATIBLE:
+        _, _, key_var, base_url = _OPENAI_COMPATIBLE[provider]
+        api_key = os.getenv(key_var, "")
+        if not api_key:
+            raise ValueError(f"LLM_PROVIDER={provider} requires {key_var} to be set.")
+        if provider == "openai":
+            base_url = os.getenv("LLM_BASE_URL", base_url)
+        return OpenAILLMClient(model=resolve_model(provider), base_url=base_url, api_key=api_key)
+    if provider == "cohere":
+        if not os.getenv("COHERE_API_KEY"):
+            raise ValueError("LLM_PROVIDER=cohere requires COHERE_API_KEY to be set.")
+        return LiteLLMClient(model=resolve_model(provider))
+    raise ValueError(f"Unknown LLM_PROVIDER '{provider}'. Valid values: {', '.join(PROVIDERS)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -575,6 +838,13 @@ class AgentOrchestrator:
                         break
 
             response = self.llm.chat(chat_history, self.tool_definitions)
+            response.content = _strip_reasoning(response.content)
+            if not response.tool_calls:
+                recovered, remaining = _recover_text_tool_calls(
+                    response.content, self.tool_definitions
+                )
+                if recovered:
+                    response = AgentResponse(content=remaining, tool_calls=recovered)
 
             # No tool calls -> final response
             if not response.tool_calls:
@@ -593,6 +863,7 @@ class AgentOrchestrator:
                             "name": tc.name,
                             "arguments": json.dumps(tc.arguments),
                         },
+                        **tc.extra,
                     }
                     for tc in response.tool_calls
                 ],
@@ -604,6 +875,8 @@ class AgentOrchestrator:
                 fn = self.tool_registry.get(tc.name)
                 if fn is None:
                     result = {"error": f"Tool '{tc.name}' not found"}
+                elif tc.error:
+                    result = {"error": tc.error}
                 else:
                     try:
                         result = fn(**tc.arguments)
