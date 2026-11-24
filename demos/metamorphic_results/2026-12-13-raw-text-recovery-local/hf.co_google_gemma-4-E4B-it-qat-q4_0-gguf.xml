@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="6" time="86.219" timestamp="2026-12-13T12:32:46.338248+01:00" hostname="tuxedo-os"><testcase classname="app.tests.test_metamorphic" name="test_mr1_order_permutation" time="18.285" /><testcase classname="app.tests.test_metamorphic" name="test_mr2_noise_invariance" time="13.869" /><testcase classname="app.tests.test_metamorphic" name="test_mr3_case_invariance" time="15.340"><failure message="AssertionError: assert None == 'redis'&#10; +  where None = &lt;built-in method get of dict object at 0x74269031e440&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x74269031e440&gt; = {}.get">app/tests/test_metamorphic.py:161: in test_mr3_case_invariance
+    assert result_lower.get("name") == result_upper.get("name") == "redis"
+E   AssertionError: assert None == 'redis'
+E    +  where None = &lt;built-in method get of dict object at 0x74269031e440&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x74269031e440&gt; = {}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr4_incremental_context" time="7.145"><failure message="AssertionError: assert None == 'app-test'&#10; +  where None = &lt;built-in method get of dict object at 0x74269037f340&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x74269037f340&gt; = {}.get">app/tests/test_metamorphic.py:186: in test_mr4_incremental_context
+    assert result_single.get("name") == result_incremental.get("name") == "app-test"
+E   AssertionError: assert None == 'app-test'
+E    +  where None = &lt;built-in method get of dict object at 0x74269037f340&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x74269037f340&gt; = {}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr5_paraphrasing" time="19.178"><failure message="AssertionError: assert None == 'blog'&#10; +  where None = &lt;built-in method get of dict object at 0x74269037b980&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x74269037b980&gt; = {}.get&#10; +  and   'blog' = &lt;built-in method get of dict object at 0x742690385940&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x742690385940&gt; = {'image': 'wordpress:6.0', 'internal_port': 80, 'name': 'blog'}.get">app/tests/test_metamorphic.py:202: in test_mr5_paraphrasing
+    assert result_base.get("name") == result_para.get("name") == "blog"
+E   AssertionError: assert None == 'blog'
+E    +  where None = &lt;built-in method get of dict object at 0x74269037b980&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x74269037b980&gt; = {}.get
+E    +  and   'blog' = &lt;built-in method get of dict object at 0x742690385940&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x742690385940&gt; = {'image': 'wordpress:6.0', 'internal_port': 80, 'name': 'blog'}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr6_language_invariance" time="12.218"><failure message="AssertionError: assert None == 'db-prod'&#10; +  where None = &lt;built-in method get of dict object at 0x74269035d7c0&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x74269035d7c0&gt; = {}.get">app/tests/test_metamorphic.py:219: in test_mr6_language_invariance
+    assert result_es.get("name") == result_en.get("name") == "db-prod"
+E   AssertionError: assert None == 'db-prod'
+E    +  where None = &lt;built-in method get of dict object at 0x74269035d7c0&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x74269035d7c0&gt; = {}.get</failure></testcase></testsuite></testsuites>

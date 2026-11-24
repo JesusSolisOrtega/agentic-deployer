@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="6" time="5.014" timestamp="2026-12-13T03:30:32.607059+01:00" hostname="tuxedo-os"><testcase classname="app.tests.test_metamorphic" name="test_mr1_order_permutation" time="2.812"><failure message="openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}">app/tests/test_metamorphic.py:118: in test_mr1_order_permutation
+    result_a = extract_params(parser, prompt_a)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_metamorphic.py:91: in extract_params
+    response = client.chat(messages, tools=TOOL_DEFINITIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/agent_layer/agent.py:499: in chat
+    response = self.client.chat.completions.create(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_utils/_utils.py:298: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py:1296: in create
+    return self._post(
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1375: in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1148: in request
+    raise self._make_status_error_from_response(err.response) from None
+E   openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr2_noise_invariance" time="0.214"><failure message="openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}">app/tests/test_metamorphic.py:137: in test_mr2_noise_invariance
+    result_base = extract_params(parser, base_prompt)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_metamorphic.py:91: in extract_params
+    response = client.chat(messages, tools=TOOL_DEFINITIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/agent_layer/agent.py:499: in chat
+    response = self.client.chat.completions.create(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_utils/_utils.py:298: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py:1296: in create
+    return self._post(
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1375: in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1148: in request
+    raise self._make_status_error_from_response(err.response) from None
+E   openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr3_case_invariance" time="0.203"><failure message="openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}">app/tests/test_metamorphic.py:154: in test_mr3_case_invariance
+    result_lower = extract_params(parser, lower_prompt)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_metamorphic.py:91: in extract_params
+    response = client.chat(messages, tools=TOOL_DEFINITIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/agent_layer/agent.py:499: in chat
+    response = self.client.chat.completions.create(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_utils/_utils.py:298: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py:1296: in create
+    return self._post(
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1375: in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1148: in request
+    raise self._make_status_error_from_response(err.response) from None
+E   openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr4_incremental_context" time="0.198"><failure message="openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}">app/tests/test_metamorphic.py:179: in test_mr4_incremental_context
+    result_single = extract_params(parser, single_message)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_metamorphic.py:91: in extract_params
+    response = client.chat(messages, tools=TOOL_DEFINITIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/agent_layer/agent.py:499: in chat
+    response = self.client.chat.completions.create(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_utils/_utils.py:298: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py:1296: in create
+    return self._post(
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1375: in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1148: in request
+    raise self._make_status_error_from_response(err.response) from None
+E   openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr5_paraphrasing" time="0.201"><failure message="openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}">app/tests/test_metamorphic.py:195: in test_mr5_paraphrasing
+    result_base = extract_params(parser, base_prompt)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_metamorphic.py:91: in extract_params
+    response = client.chat(messages, tools=TOOL_DEFINITIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/agent_layer/agent.py:499: in chat
+    response = self.client.chat.completions.create(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_utils/_utils.py:298: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py:1296: in create
+    return self._post(
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1375: in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1148: in request
+    raise self._make_status_error_from_response(err.response) from None
+E   openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr6_language_invariance" time="0.284"><failure message="openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}">app/tests/test_metamorphic.py:212: in test_mr6_language_invariance
+    result_es = extract_params(parser, spanish_prompt)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_metamorphic.py:91: in extract_params
+    response = client.chat(messages, tools=TOOL_DEFINITIONS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/agent_layer/agent.py:499: in chat
+    response = self.client.chat.completions.create(**kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_utils/_utils.py:298: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py:1296: in create
+    return self._post(
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1375: in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/openai/_base_client.py:1148: in request
+    raise self._make_status_error_from_response(err.response) from None
+E   openai.APIStatusError: Error code: 402 - {'object': 'error', 'message': 'You need a subscription to access this API.', 'type': 'billing_no_api_budget_configured', 'param': None, 'code': '2314', 'raw_status_code': 402}</failure></testcase></testsuite></testsuites>
