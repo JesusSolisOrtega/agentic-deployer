@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="58.157" timestamp="2026-12-13T03:02:23.049823+01:00" hostname="tuxedo-os"><testcase classname="app.tests.test_metamorphic" name="test_mr1_order_permutation" time="22.200" /><testcase classname="app.tests.test_metamorphic" name="test_mr2_noise_invariance" time="6.640" /><testcase classname="app.tests.test_metamorphic" name="test_mr3_case_invariance" time="7.711"><failure message="AssertionError: assert 'redis' == 'servicio-redis'&#10;  &#10;  - servicio-redis&#10;  + redis">app/tests/test_metamorphic.py:157: in test_mr3_case_invariance
+    assert result_lower.get("name") == result_upper.get("name") == "redis"
+E   AssertionError: assert 'redis' == 'servicio-redis'
+E     
+E     - servicio-redis
+E     + redis</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr4_incremental_context" time="7.004" /><testcase classname="app.tests.test_metamorphic" name="test_mr5_paraphrasing" time="7.006" /><testcase classname="app.tests.test_metamorphic" name="test_mr6_language_invariance" time="7.397" /></testsuite></testsuites>
