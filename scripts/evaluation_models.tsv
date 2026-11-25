@@ -1,0 +1,43 @@
+# Model matrix of the functional evaluation (scripts/run_evaluation.sh).
+# Columns (tab or spaces): group  client  provider  model  min_interval_s
+#   group           local | claude | cloud (select with --groups)
+#   client          inprocess (AgentOrchestrator) | claude-code (Claude Code CLI over MCP stdio)
+#   min_interval_s  minimum seconds between LLM calls (free-tier rate limits)
+# A model whose key or CLI is missing is skipped and reported, not scored.
+
+# Local models (Ollama, Q4; hf.co/ tags are pulled from Hugging Face). On the 6 GB test GPU the
+# 7-9B models do not fit entirely and Ollama runs part of them on the CPU (thesis §9.3.2).
+local   inprocess    ollama   qwen2.5:7b                                                0
+local   inprocess    ollama   qwen2.5-coder:7b                                          0
+local   inprocess    ollama   llama3.2:latest                                           0
+local   inprocess    ollama   mistral:latest                                            0
+local   inprocess    ollama   hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M          0
+local   inprocess    ollama   hf.co/ibm-granite/granite-4.0-micro-GGUF:Q4_K_M           0
+local   inprocess    ollama   hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M          0
+local   inprocess    ollama   hf.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M    0
+local   inprocess    ollama   hf.co/unsloth/Phi-4-mini-instruct-GGUF:Q4_K_M             0
+local   inprocess    ollama   hf.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF:Q4_K_M  0
+local   inprocess    ollama   hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M                      0
+local   inprocess    ollama   hf.co/google/gemma-4-E4B-it-qat-q4_0-gguf                 0
+# MiMo's GGUF ships a chat template Ollama cannot render (empty replies): it is run with a
+# ChatML template, created from scripts/modelfiles/mimo-v2.6-9b-chatml.Modelfile.
+local   inprocess    ollama   mimo-v2.6-9b-chatml                                       0
+local   inprocess    ollama   hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M                      0
+local   inprocess    ollama   hf.co/ibm-granite/granite-4.2-3b-GGUF:Q4_K_M              0
+local   inprocess    ollama   hf.co/ibm-granite/granite-4.2-8b-GGUF:Q4_K_M              0
+
+# Claude through Claude Code (uses the subscription logged in to the CLI).
+claude  claude-code  claude   haiku                                                     0
+claude  claude-code  claude   sonnet                                                    0
+claude  claude-code  claude   opus                                                      0
+
+# Cloud APIs (keys in .env). Free tiers: Groq ~30 RPM, Gemini 3.5 Flash 20 requests/day,
+# Cohere trial 20 calls/min.
+cloud   inprocess    groq     qwen/qwen3.8-27b                                          3
+cloud   inprocess    groq     openai/gpt-oss-20b                                        3
+cloud   inprocess    gemini   gemini-3.1-flash-lite                                     6
+cloud   inprocess    gemini   gemini-3.5-flash                                          6
+cloud   inprocess    cohere   cohere/command-a-03-2025                                  6
+cloud   inprocess    cohere   cohere/command-r-plus-08-2024                             6
+cloud   inprocess    mistral  mistral-small-latest                                      3
+cloud   inprocess    openai   gpt-4o-mini                                               1

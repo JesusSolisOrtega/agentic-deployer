@@ -1,0 +1,13 @@
+Cloud models of the final version, run in parallel by provider (one run_evaluation.sh per provider,
+sequential within each provider). Per-provider environment, logs and summaries in providers/.
+
+date:        2026-12-13T04:40:39+01:00
+commit:      cf4ceef (with uncommitted changes)
+python:      Python 3.12.3
+ollama:      0.40.22
+claude cli:  2.1.346 (Claude Code)
+gpu:         NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB
+cpu / ram:   16 cores / 15 GB
+reps:        3
+transport:   MCP stdio (Claude Code: MCP stdio)
+groups:      claude   models: .   prompts: final (chat_app.SYSTEM_PROMPT)

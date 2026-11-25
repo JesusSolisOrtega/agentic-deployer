@@ -1,0 +1,53 @@
+INFO:     Started server process [820431]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8772 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48648 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48654 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48664 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50302 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:50314 - "GET /hitl/status/90e1fc14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50330 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54950 - "GET /hitl/status/c916d370 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54956 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:41466 - "GET /hitl/status/1846dc1b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41470 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:41484 - "GET /hitl/status/7fd8647e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53582 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:36996 - "GET /hitl/status/7a3d0b5c HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37002 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:37010 - "GET /hitl/status/17da1c8c HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56576 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:56588 - "GET /hitl/status/b3d5d88a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56590 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57894 - "GET /hitl/status/b6f5832a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57896 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:55438 - "GET /hitl/status/70c4f9d0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55454 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:55460 - "GET /hitl/status/21d35eab HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33252 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:33260 - "GET /hitl/status/732310d1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35988 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:58602 - "GET /hitl/status/8ab1ae21 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58612 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:58614 - "GET /hitl/status/9e794a66 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58622 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:40002 - "GET /hitl/status/ddbe97ac HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40008 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:38692 - "GET /hitl/status/62225866 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38694 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:55460 - "GET /hitl/status/09824e2a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55474 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:55482 - "GET /hitl/status/c80998d7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44316 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:44328 - "GET /hitl/status/7847658f HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34840 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:51242 - "GET /hitl/status/7fbe90d0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51244 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:51254 - "GET /hitl/status/5c6355cb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48952 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:48956 - "GET /hitl/status/659871c8 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [820431]

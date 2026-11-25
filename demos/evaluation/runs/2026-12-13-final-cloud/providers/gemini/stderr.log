@@ -1,0 +1,207 @@
+Starting MCP server 'agentic-deployer' over stdio
+[12/13/26 04:40:47] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:40:51] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:40:52] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:40:58] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:00] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:06] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:13] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:14] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:16] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:21] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:27] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:28] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:35] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:36] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:42] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:43] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:50] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:52] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:57] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:41:58] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:04] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:06] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:11] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:12] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:13] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:19] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:25] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:27] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:32] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:33] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:40] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:41] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:49] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:53] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:56] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:42:57] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:04] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:06] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:10] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:13] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:15] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:20] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:26] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:27] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:33] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 0.385506                      
+                             seconds                                            
+[12/13/26 04:43:34] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 429 Too Many Requests"                
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 0.987728                      
+                             seconds                                            
+[12/13/26 04:43:35] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               
+[12/13/26 04:43:40] INFO     HTTP Request: POST                  _client.py:1025
+                             https://generativelanguage.googleap                
+                             is.com/v1beta/openai/chat/completio                
+                             ns "HTTP/1.1 200 OK"                               

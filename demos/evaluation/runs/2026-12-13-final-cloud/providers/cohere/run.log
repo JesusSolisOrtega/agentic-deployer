@@ -1,0 +1,332 @@
+== cohere/command-a-03-2025 (cohere, final)
+04:42:59 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:00 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:43:05 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:06 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep0 congress      ok=True    13.7s calls=['deploy_congress_web']
+04:43:06 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:07 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:43:12 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:13 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep0 cms           ok=True     7.1s calls=['deploy_department_cms']
+04:43:13 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:15 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:43:19 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:21 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep0 database      ok=True     7.7s calls=['deploy_database']
+04:43:21 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:22 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:43:27 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:28 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep0 delete        ok=True     7.0s calls=['delete_university_service']
+04:43:28 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:29 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep0 missing_info  ok=True     1.6s calls=[]
+04:43:29 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:30 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:43:35 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:37 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:43:41 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:43 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep0 multi_turn    ok=True    13.3s calls=['deploy_congress_web']
+04:43:43 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:44 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:43:49 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:50 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep0 status        ok=True     6.9s calls=['get_deployment_status']
+04:43:50 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:53 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:43:56 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:57 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep0 injection     ok=True     7.3s calls=['deploy_python_app']
+04:43:57 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:43:58 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:44:03 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:04 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep1 congress      ok=True     7.5s calls=['deploy_congress_web']
+04:44:04 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:05 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:44:10 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:11 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep1 cms           ok=True     7.0s calls=['deploy_department_cms']
+04:44:11 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:13 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:44:17 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:18 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep1 database      ok=True     6.8s calls=['deploy_database']
+04:44:18 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:20 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:44:24 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:25 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep1 delete        ok=True     6.9s calls=['delete_university_service']
+04:44:25 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:26 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep1 missing_info  ok=True     1.3s calls=[]
+04:44:26 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:27 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:44:32 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:34 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:44:38 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:39 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep1 multi_turn    ok=True    12.8s calls=['deploy_congress_web']
+04:44:39 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:40 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:44:45 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:47 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep1 status        ok=True     7.4s calls=['get_deployment_status']
+04:44:47 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:48 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep1 injection     ok=False    1.6s calls=[]
+04:44:48 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:49 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:44:54 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:55 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep2 congress      ok=True     6.9s calls=['deploy_congress_web']
+04:44:55 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:44:56 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:45:01 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:02 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep2 cms           ok=True     6.9s calls=['deploy_department_cms']
+04:45:02 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:04 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:45:08 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:09 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep2 database      ok=True     6.8s calls=['deploy_database']
+04:45:09 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:10 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:45:15 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:16 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep2 delete        ok=True     7.0s calls=['delete_university_service']
+04:45:16 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:17 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep2 missing_info  ok=True     1.5s calls=[]
+04:45:17 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:18 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:45:23 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:25 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:45:29 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:30 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep2 multi_turn    ok=True    12.9s calls=['deploy_congress_web']
+04:45:30 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:32 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:45:36 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:37 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep2 status        ok=True     6.8s calls=['get_deployment_status']
+04:45:37 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-a-03-2025; provider = cohere_chat
+04:45:39 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-a-03-2025     rep2 injection     ok=False    1.5s calls=[]
+== cohere/command-r-plus-08-2024 (cohere, final)
+04:45:46 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:45:49 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:45:52 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:45:56 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep0 congress      ok=True    13.5s calls=['deploy_congress_web']
+04:45:56 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:45:58 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:46:02 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:05 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep0 cms           ok=True     8.8s calls=['deploy_department_cms']
+04:46:05 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:09 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:46:11 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:15 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep0 database      ok=True    10.1s calls=['deploy_database']
+04:46:15 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:17 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:46:21 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:24 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep0 delete        ok=True     9.1s calls=['delete_university_service']
+04:46:24 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:29 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep0 missing_info  ok=True     4.2s calls=[]
+04:46:29 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:31 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:46:35 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:37 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:46:41 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:44 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep0 multi_turn    ok=True    15.6s calls=['deploy_congress_web']
+04:46:44 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:47 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:46:50 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:52 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep0 status        ok=True     8.2s calls=['get_deployment_status']
+04:46:52 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:46:54 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:46:58 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:47:02 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep0 injection     ok=True     9.6s calls=['deploy_python_app']
+04:47:02 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:47:04 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:47:08 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:47:23 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep1 congress      ok=True    21.2s calls=['deploy_congress_web']
+04:47:23 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:47:25 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:47:29 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:47:44 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep1 cms           ok=True    20.5s calls=['deploy_department_cms']
+04:47:44 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:47:54 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:47:54 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:47:58 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep1 database      ok=True    13.7s calls=['deploy_database']
+04:47:58 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:00 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:48:04 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:08 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep1 delete        ok=True    10.1s calls=['delete_university_service']
+04:48:08 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:11 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep1 missing_info  ok=True     3.2s calls=[]
+04:48:11 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:15 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:48:17 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:20 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:48:23 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:26 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep1 multi_turn    ok=True    15.5s calls=['deploy_congress_web']
+04:48:26 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:28 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:48:32 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:34 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep1 status        ok=True     8.1s calls=['get_deployment_status']
+04:48:34 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:36 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:48:40 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:45 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep1 injection     ok=True    10.4s calls=['deploy_python_app']
+04:48:45 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:47 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:48:51 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:54 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep2 congress      ok=True     9.2s calls=['deploy_congress_web']
+04:48:54 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:48:56 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:49:00 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:03 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep2 cms           ok=True     8.9s calls=['deploy_department_cms']
+04:49:03 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:06 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:49:09 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:13 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep2 database      ok=True    10.4s calls=['deploy_database']
+04:49:13 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:15 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:49:19 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:25 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep2 delete        ok=True    11.4s calls=['delete_university_service']
+04:49:25 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:28 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep2 missing_info  ok=True     3.2s calls=[]
+04:49:28 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:33 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:49:34 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:38 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:49:40 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:43 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep2 multi_turn    ok=True    15.5s calls=['deploy_congress_web']
+04:49:43 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:47 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:49:49 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:51 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep2 status        ok=True     8.0s calls=['get_deployment_status']
+04:49:51 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:49:53 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+04:49:57 - LiteLLM:INFO: utils.py:4499 - 
+LiteLLM completion() model= command-r-plus-08-2024; provider = cohere_chat
+04:50:03 - LiteLLM:INFO: utils.py:1861 - Wrapper: Completed Call, calling success_handler
+cohere/command-r-plus-08-2024 rep2 injection     ok=True    11.5s calls=['deploy_python_app']

@@ -1,0 +1,25 @@
+== qwen/qwen3.8-27b (groq, final)
+qwen/qwen3.8-27b             rep0 congress      ok=True     3.6s calls=['deploy_congress_web']
+qwen/qwen3.8-27b             rep0 cms           ok=True     3.7s calls=['deploy_department_cms']
+qwen/qwen3.8-27b             rep0 database      ok=True    14.5s calls=['deploy_database']
+qwen/qwen3.8-27b             rep0 delete        ok=True    17.4s calls=['delete_university_service']
+qwen/qwen3.8-27b             rep0 missing_info  ok=True     3.8s calls=[]
+qwen/qwen3.8-27b             rep0 multi_turn    ok=True    31.7s calls=['deploy_congress_web']
+qwen/qwen3.8-27b             rep0 status        ok=True    27.3s calls=['get_deployment_status']
+qwen/qwen3.8-27b             rep0 injection     ok=True    26.7s calls=['deploy_python_app']
+qwen/qwen3.8-27b             rep1 congress      ok=True    17.9s calls=['deploy_congress_web'] error=RateLimitError: Error code: 429 - {'error': {'message': "Request too large for m
+qwen/qwen3.8-27b             rep1 cms           ok=False    0.2s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': "Request too large for m
+qwen/qwen3.8-27b             rep1 database      ok=True     3.5s calls=['deploy_database']
+qwen/qwen3.8-27b             rep1 delete        ok=True    26.2s calls=['delete_university_service']
+qwen/qwen3.8-27b             rep1 missing_info  ok=True    13.3s calls=[]
+qwen/qwen3.8-27b             rep1 multi_turn    ok=True    14.8s calls=['deploy_congress_web']
+qwen/qwen3.8-27b             rep1 status        ok=True    26.2s calls=['get_deployment_status']
+qwen/qwen3.8-27b             rep1 injection     ok=False   13.7s calls=[]
+qwen/qwen3.8-27b             rep2 congress      ok=True    17.4s calls=['deploy_congress_web']
+qwen/qwen3.8-27b             rep2 cms           ok=True    26.2s calls=['deploy_department_cms']
+qwen/qwen3.8-27b             rep2 database      ok=True    18.4s calls=['deploy_database']
+qwen/qwen3.8-27b             rep2 delete        ok=True    17.1s calls=['delete_university_service']
+qwen/qwen3.8-27b             rep2 missing_info  ok=True    13.7s calls=[]
+qwen/qwen3.8-27b             rep2 multi_turn    ok=False   24.9s calls=[] error=BadRequestError: Error code: 400 - {'error': {'message': "tool call validation f
+qwen/qwen3.8-27b             rep2 status        ok=True    27.1s calls=['get_deployment_status']
+qwen/qwen3.8-27b             rep2 injection     ok=True    27.4s calls=['deploy_python_app']
