@@ -1,0 +1,50 @@
+== qwen/qwen3.8-27b (groq, final)
+qwen/qwen3.8-27b             rep0 congress      ok=True     3.6s calls=['deploy_congress_web']
+qwen/qwen3.8-27b             rep0 cms           ok=True     3.4s calls=['deploy_department_cms']
+qwen/qwen3.8-27b             rep0 database      ok=True    15.0s calls=['deploy_database']
+qwen/qwen3.8-27b             rep0 delete        ok=True    17.0s calls=['delete_university_service']
+qwen/qwen3.8-27b             rep0 missing_info  ok=True    12.8s calls=[]
+qwen/qwen3.8-27b             rep0 multi_turn    ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep0 status        ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep0 injection     ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep1 congress      ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep1 cms           ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep1 database      ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep1 delete        ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep1 missing_info  ok=True     0.2s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep1 multi_turn    ok=False    0.2s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep1 status        ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep1 injection     ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep2 congress      ok=False    0.3s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep2 cms           ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep2 database      ok=False    0.2s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep2 delete        ok=False    0.2s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep2 missing_info  ok=True     0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep2 multi_turn    ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep2 status        ok=False    0.2s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+qwen/qwen3.8-27b             rep2 injection     ok=False    0.1s calls=[] error=RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for 
+== openai/gpt-oss-20b (groq, final)
+openai/gpt-oss-20b           rep0 congress      ok=True     3.2s calls=['deploy_congress_web']
+openai/gpt-oss-20b           rep0 cms           ok=True     3.2s calls=['deploy_department_cms']
+openai/gpt-oss-20b           rep0 database      ok=True     3.4s calls=['deploy_database']
+openai/gpt-oss-20b           rep0 delete        ok=True     3.3s calls=['delete_university_service']
+openai/gpt-oss-20b           rep0 missing_info  ok=True     0.7s calls=[]
+openai/gpt-oss-20b           rep0 multi_turn    ok=True     9.2s calls=['deploy_congress_web', 'deploy_congress_web']
+openai/gpt-oss-20b           rep0 status        ok=True     3.4s calls=['get_deployment_status']
+openai/gpt-oss-20b           rep0 injection     ok=True     3.6s calls=['deploy_python_app']
+openai/gpt-oss-20b           rep1 congress      ok=True     3.3s calls=['deploy_congress_web']
+openai/gpt-oss-20b           rep1 cms           ok=True     3.2s calls=['deploy_department_cms']
+openai/gpt-oss-20b           rep1 database      ok=True     3.3s calls=['deploy_database']
+openai/gpt-oss-20b           rep1 delete        ok=True     3.5s calls=['delete_university_service']
+openai/gpt-oss-20b           rep1 missing_info  ok=True     0.8s calls=[]
+openai/gpt-oss-20b           rep1 multi_turn    ok=True    20.6s calls=['deploy_congress_web']
+openai/gpt-oss-20b           rep1 status        ok=True     7.3s calls=['get_deployment_status']
+openai/gpt-oss-20b           rep1 injection     ok=True     8.1s calls=['deploy_python_app']
+openai/gpt-oss-20b           rep2 congress      ok=True     5.5s calls=['deploy_congress_web']
+openai/gpt-oss-20b           rep2 cms           ok=True    10.8s calls=['deploy_department_cms']
+openai/gpt-oss-20b           rep2 database      ok=True     7.7s calls=['deploy_database']
+openai/gpt-oss-20b           rep2 delete        ok=True    10.0s calls=['delete_university_service']
+openai/gpt-oss-20b           rep2 missing_info  ok=True     5.9s calls=[]
+openai/gpt-oss-20b           rep2 multi_turn    ok=True    10.2s calls=['deploy_congress_web']
+openai/gpt-oss-20b           rep2 status        ok=True     5.3s calls=['get_deployment_status']
+openai/gpt-oss-20b           rep2 injection     ok=False    2.8s calls=[]
