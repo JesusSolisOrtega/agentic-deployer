@@ -4,9 +4,11 @@
   <b><a href="mutmut_report.md">English Version</a></b> | <b>Versión en Español</b>
 </p>
 # Generated: 2026-09-27
-# Tool: mutmut 4.x
+# Tool: mutmut 3.x
 # Config: test_mutmut.ini
 # Scope: app/application/ + app/domain/
+
+> **Instantánea de la auditoría inicial (2026-09-27).** Este informe y `mutmut_results_raw.txt` recogen la primera auditoría, anterior a los tests correctivos descritos en la Sección 8.3.4 de la memoria. La ejecución final sobre el código entregado (ámbito `app/application/` + `app/domain/`, mutmut 3.5) elimina los 105 mutantes generados (0 supervivientes).
 
 ## Summary
 

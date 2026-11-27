@@ -18,7 +18,7 @@ class UniversityLoadUser(HttpUser):
         payload = {
             "name": "load-test-service",
             "action": "CREATE",
-            "image": "docker.io/library/nginx:alpine",
+            "image": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine",
             "internal_port": 8080,
             "cpu": "250m",
             "ram": "128Mi",

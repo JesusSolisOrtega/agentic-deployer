@@ -58,8 +58,8 @@ else
     echo ">> El servicio Ollama ya está activo."
 fi
 
-echo ">> Descargando modelo LLM (qwen2.5-coder:7b). Esto puede tardar varios minutos..."
-ollama pull qwen2.5-coder:7b
+echo ">> Descargando modelo LLM (Granite 4.0 H-Tiny, ~4 GB). Esto puede tardar varios minutos..."
+ollama pull hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M
 
 if [ "$OLLAMA_STARTED_BY_US" -eq 1 ]; then
     echo ">> Deteniendo servicio Ollama temporal..."
@@ -85,5 +85,5 @@ echo "    uvicorn app.infrastructure.main:app --reload --port 8000"
 echo ""
 echo " 4️⃣  Abre una tercera terminal y levanta la Interfaz (Streamlit):"
 echo "    source .venv/bin/activate"
-echo "    LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5-coder:7b streamlit run app/agent_layer/chat_app.py"
+echo "    LLM_PROVIDER=ollama OLLAMA_MODEL=hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M streamlit run app/agent_layer/chat_app.py"
 echo "========================================================"

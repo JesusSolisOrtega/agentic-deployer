@@ -64,7 +64,6 @@ TFM_JesusSolisOrtega_DEFINITIVO.pdf
 # Artefactos y documentación administrativa de la memoria
 /img/
 memoria/diagrams_cache/
-memoria/img/
 memoria/portada.pdf
 memoria/portada_oficial.pdf
 memoria/portada_oficial_en.pdf
@@ -85,3 +84,16 @@ scripts/reordenar_citas.py
 *.db
 *.sqlite
 *.sqlite3
+
+# Informe metamórfico de ejecuciones locales (no sobrescribe la evidencia versionada)
+demos/metamorphic_results/report_real_llm_latest.txt
+
+# ── Functional evaluation runs (scripts/run_evaluation.sh) ─────
+# Kept: results.jsonl, summary.md, environment.txt, run.log, skipped.txt
+demos/evaluation/runs/*/backend.db
+demos/evaluation/runs/*/backend.log
+demos/evaluation/runs/*/stderr.log
+demos/evaluation/runs/*/manifests/
+
+# Hoja de ruta personal posterior al TFM (no versionada)
+HOJA_DE_RUTA.md
