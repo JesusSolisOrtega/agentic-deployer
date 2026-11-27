@@ -5,9 +5,11 @@
 </p>
 
 # Generated: 2026-09-27  
-# Tool: mutmut 4.x  
+# Tool: mutmut 3.x  
 # Config: test_mutmut.ini  
 # Scope: app/application/ + app/domain/  
+
+> **Initial audit snapshot (2026-09-27).** This report and `mutmut_results_raw.txt` record the first audit, before the corrective tests described in Section 8.3.4 of the thesis. The final run on the delivered code (scope `app/application/` + `app/domain/`, mutmut 3.5) kills all 105 generated mutants (0 survivors).
 
 ## Summary
 
