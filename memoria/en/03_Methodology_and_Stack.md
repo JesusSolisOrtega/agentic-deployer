@@ -41,13 +41,13 @@ The third increment introduced declarative artifact generation. While direct exe
 ### 3.2.4. Sprint 4: ReAct Agent and MCP SDK Integration
 
 With a validated, deterministic infrastructure core capable of generating Kubernetes manifests, the fourth sprint integrated the cognitive reasoning layer, exposing a natural language interface to end users:
-- **MCP Protocol Implementation:** Integrated the official *Model Context Protocol* SDK, refactoring IT capabilities (e.g., `deploy_python_app`) into standardized tools exposed over the `stdio` transport.
+- **MCP Protocol Implementation:** Integrated the official *Model Context Protocol* SDK, refactoring IT capabilities (e.g., `deploy_python_app`) into standardized tools exposed over the `stdio` and *Streamable HTTP* transports.
 - **ReAct Engine:** Developed `AgentOrchestrator`, an iterative reasoning loop communicating with models via a provider-agnostic adapter (`LLMClient`). The engine parses model responses, executes backend MCP tools, and re-injects observations into the context window (establishing the security feedback loop).
 
 ### 3.2.5. Sprint 5: Advanced QA (Metamorphic and Property-Based Validation)
 
 Added as an advanced software quality layer to verify system resilience against probabilistic model behavior:
-- Integrated *Property-Based Testing* via Hypothesis, generating thousands of randomized deployment intents to evaluate validation boundary conditions.
+- Integrated *Property-Based Testing* via Hypothesis, generating about 700 randomized deployment intents per run to evaluate validation boundary conditions.
 - Formalized Metamorphic Testing to assess LLM semantic stability under linguistic perturbations (lexical noise, word-order transformations, prompt mutations).
 - Executed *Mutation Testing* with Mutmut to audit test suite fault-detection effectiveness against logical mutant injections.
 
@@ -63,7 +63,7 @@ Following MVP stabilization, several usability and architectural refinements wer
 As a final research expansion (Priority P2), the prototype was extended across three technical dimensions:
 - **ACID Transactional Persistence:** Migrated runtime state from in-memory structures to an on-disk **SQLite** database, providing durable transaction logging for the finite state machine.
 - **MCP Tool Catalog Scaling:** Expanded the server catalog from 4 to 7 operational tools, incorporating database provisioning and workload teardown capabilities.
-- **Empirical Multi-Model Evaluation:** Executed comparative benchmarks across cloud models (Gemini, Cohere, Groq) and local specialized models (Qwen Coder), consolidating feasibility and performance conclusions.
+- **Empirical Multi-Model Evaluation:** Executed comparative benchmarks across cloud models (Gemini, Cohere, Groq) and local models (Granite, Qwen, Llama, LFM, among others; 24 models in total), consolidating feasibility and performance conclusions.
 
 ## 3.3. Technology Stack and Architectural Rationale
 
@@ -76,14 +76,14 @@ The project is built entirely on **Python (version 3.12)**. While languages like
 ### 3.3.2. Backend and Domain Modeling
 
 - **FastAPI:** Selected over legacy web frameworks (Django, Flask) due to its high-performance asynchronous runtime (built on ASGI and Starlette) and native OpenAPI/Swagger schema generation. For an LLM agent, interacting with an API that produces rigorous, self-describing schemas significantly improves tool comprehension.
-- **Pydantic (v2):** Serves as the domain validation core [24]. Rewritten in Rust for optimal execution speed, Pydantic is utilized to enforce domain model invariants (`DeploymentIntent`). It guarantees business constraints (e.g., port boundary conditions and regex matching) prior to application logic execution.
+- **Pydantic (v2):** Serves as the domain validation core [25]. Rewritten in Rust for optimal execution speed, Pydantic is utilized to enforce domain model invariants (`DeploymentIntent`). It guarantees business constraints (e.g., port boundary conditions and regex matching) prior to application logic execution.
 
 ### 3.3.3. Conversational Interface and Agent Orchestration
 
-- **Streamlit [25]:** Developing dedicated single-page applications in React or Vue introduces substantial frontend overhead. Streamlit enables authoring reactive conversational interfaces—including chat message histories, status avatars, and HITL notification panels—entirely in Python. This streamlined visual iterations, allowing development effort to remain focused on infrastructure middleware engineering.
+- **Streamlit [26]:** Developing dedicated single-page applications in React or Vue introduces substantial frontend overhead. Streamlit enables authoring reactive conversational interfaces—including chat message histories, status avatars, and HITL notification panels—entirely in Python. This streamlined visual iterations, allowing development effort to remain focused on infrastructure middleware engineering.
 - **Model Context Protocol (MCP) SDK:** Rather than maintaining proprietary HTTP tool interfaces, the official Python MCP SDK was adopted. This library provides decorators (e.g., `@server.tool()`) that introspect function signatures and type annotations at runtime, transforming them into standardized JSON schemas consumable by compliant LLM clients.
 - **Provider-Agnostic LLM Abstraction:** The orchestrator defines an abstract contract (`LLMClient`) supporting two concrete implementations:
-  - **`OllamaLLMClient`:** A native client built using Ollama's official Python SDK [26] communicating with the local daemon on port 11434 (`POST /api/chat`). It enables self-hosted execution of models like **`qwen2.5-coder:7b`** on institutional hardware, guaranteeing strict **Data Sovereignty** (*Zero Data Retention*) with zero prompt data leaving institutional networks.
+  - **`OllamaLLMClient`:** A native client built using Ollama's official Python SDK [27] communicating with the local daemon on port 11434 (`POST /api/chat`). It enables self-hosted execution of open models such as **IBM Granite 4.0 H-Tiny** (the default model) or `qwen2.5:7b` on institutional hardware, guaranteeing strict **Data Sovereignty** (*Zero Data Retention*) with zero prompt data leaving institutional networks.
   - **`OpenAILLMClient`:** An adapter implementing the standard OpenAI interface, used as a gateway to empirically evaluate external cloud models (Google Gemini, Cohere Command-R, Mistral, Llama 3) without coupling domain logic to a single provider. Model provider selection is controlled via the `LLM_PROVIDER` environment variable.
 
 ### 3.3.4. Quality Assurance (QA) Ecosystem

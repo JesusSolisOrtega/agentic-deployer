@@ -14,7 +14,7 @@ Los objetivos estratégicos formulados en la Sección 1.3 se desglosan en la esp
 
 | Identificador | Requisito Formal | Decisión Arquitectónica Asociada | Componente Responsable |
 |---|---|---|---|
-| **RF-01** | Interfaz conversacional en lenguaje natural | Desacoplamiento de la capa de presentación mediante cliente web asíncrono y *streaming* de tokens. | Frontend Streamlit (`app/presentation/`) |
+| **RF-01** | Interfaz conversacional en lenguaje natural | Desacoplamiento de la capa de presentación mediante cliente web asíncrono y *streaming* de tokens. | Frontend Streamlit (`app/agent_layer/chat_app.py`) |
 | **RF-02** | Orquestación agéntica y tolerancia a fallos | Adopción del patrón ReAct (*Reason + Act*) con bucle de reintento reflexivo condicionado por observaciones. | Orquestador Agéntico (`app/agent_layer/agent.py`) |
 | **RF-03** | Catálogo modular de herramientas de infraestructura | Implementación de contratos formales abiertos mediante el protocolo estandarizado *Model Context Protocol* (MCP). | Servidor FastMCP (`app/mcp_server.py`) |
 | **RF-04** | Supervisión humana de operaciones críticas (*HITL*) | Segregación de responsabilidades mediante panel web independiente y Máquina de Estados Finita (FSM) con estado de cuarentena (`PENDING_APPROVAL`). | Backend FastAPI y Dashboard HITL (`app/adapters/api.py`) |
@@ -39,7 +39,7 @@ En consonancia con las directrices de ingeniería del software y las rúbricas d
 
 | Requisito | Denominación y Alcance | Caso de Uso / Flujo en Diseño | Componente Responsable | Módulo de Validación (QA) |
 |---|---|---|---|---|
-| **RF-01** | Interfaz conversacional natural | CU-01: Formulación de solicitud en lenguaje natural | Frontend Streamlit (`app/presentation/`) y API | `tests/test_ui.py` |
+| **RF-01** | Interfaz conversacional natural | CU-01: Formulación de solicitud en lenguaje natural | Frontend Streamlit (`app/agent_layer/chat_app.py`) y API | `tests/test_ui.py` |
 | **RF-02** | Orquestación agéntica ReAct | CU-02: Bucle reflexivo y autocorrección tras 422 | Orquestador Agéntico (`app/agent_layer/agent.py`) | `app/tests/test_agent.py` |
 | **RF-03** | Catálogo modular MCP | CU-03: Descubrimiento e invocación estandarizada | Servidor FastMCP (`app/mcp_server.py`) | `app/tests/test_mcp_server.py` |
 | **RF-04** | Supervisión humana (HITL) | CU-04: Cuarentena y decisión asíncrona del SIC | Backend FastAPI y Dashboard (`app/adapters/api.py`) | `app/tests/test_use_cases.py` |
@@ -54,7 +54,7 @@ En consonancia con las directrices de ingeniería del software y las rúbricas d
 
 La documentación de arquitecturas de software modernas, caracterizadas por su naturaleza distribuida y asíncrona, resulta ineficaz cuando se aborda mediante diagramas de bloques informales o estándares excesivamente rígidos como UML (*Unified Modeling Language*). Para superar esta limitación y dotar al Trabajo de Fin de Máster de una representación rigurosa, no ambigua y jerárquica, se ha adoptado el **Modelo C4**.
 
-El Modelo C4, concebido por Simon Brown [28], se fundamenta en la abstracción jerárquica para la visualización de arquitecturas de software. Permite estructurar el análisis de forma progresiva desde una vista de contexto macroscópica (usuarios y dependencias externas) hacia los contenedores de ejecución, los componentes lógicos internos y, en última instancia, el código fuente subyacente. 
+El Modelo C4, concebido por Simon Brown [29], se fundamenta en la abstracción jerárquica para la visualización de arquitecturas de software. Permite estructurar el análisis de forma progresiva desde una vista de contexto macroscópica (usuarios y dependencias externas) hacia los contenedores de ejecución, los componentes lógicos internos y, en última instancia, el código fuente subyacente. 
 
 En este análisis topológico del *Agentic Deployer*, nos centraremos en desglosar los dos niveles de abstracción más relevantes para comprender las fronteras de red y las responsabilidades corporativas: el Nivel 1 (Contexto) y el Nivel 2 (Contenedores).
 
@@ -116,7 +116,7 @@ Una vez delimitadas las fronteras externas, el Nivel 2 del Modelo C4 somete a la
 
 > **Nota (Aclaración de Nomenclatura C4):** En la metodología de modelado C4, el término "Contenedor" representa una aplicación ejecutable o almacén de datos aislado (ej. un microservicio, una base de datos, una aplicación cliente). No debe confundirse estrictamente con un contenedor Docker (tecnología de virtualización), aunque en la práctica de la ingeniería moderna ambos conceptos suelan encapsularse mutuamente.
 
-La decisión de fragmentar el sistema en múltiples procesos persigue maximizar la resiliencia operativa [29] y adherirse al principio de Separación de Preocupaciones (*Separation of Concerns*). Si un contenedor falla (por ejemplo, debido a una excepción crítica o bloqueo en la inferencia del modelo), el resto de la plataforma debe continuar operando para garantizar la trazabilidad de los datos institucionales.
+La decisión de fragmentar el sistema en múltiples procesos persigue maximizar la resiliencia operativa [30] y adherirse al principio de Separación de Preocupaciones (*Separation of Concerns*). Si un contenedor falla (por ejemplo, debido a una excepción crítica o bloqueo en la inferencia del modelo), el resto de la plataforma debe continuar operando para garantizar la trazabilidad de los datos institucionales.
 
 En la Figura 6 se formaliza la descomposición del sistema en tres contenedores de ejecución (A, B y C), explicitando las siete interacciones que articulan el flujo de datos.
 
@@ -140,7 +140,7 @@ flowchart LR
   %% Relaciones y Flujos de Datos
   U -->|1. Petición| UI
   UI <-->|2. Bucle ReAct| LLM
-  UI <-->|3. RPC stdio| MCP
+  UI <-->|3. JSON-RPC MCP| MCP
   MCP -->|4. REST /mcp/intent| CORE
   T -->|5. Sondeo Dashboard :8000/hitl| CORE
   T -->|6. Autoriza/Rechaza POST /hitl| CORE
@@ -163,7 +163,7 @@ La Figura 6 detalla la secuencia de interacciones numeradas del 1 al 7:
 
 1. **Petición del usuario:** El Investigador remite su necesidad en lenguaje natural al Contenedor A (Frontend Streamlit).
 2. **Ciclo de inferencia:** El orquestador alojado en el Frontend ejecuta el bucle cognitivo *ReAct* comunicándose de forma bidireccional con el Proveedor LLM (Ollama o API Cloud).
-3. **Invocación de herramientas:** Al deducir una acción, el Frontend invoca el catálogo operativo expuesto por el Contenedor B (Servidor MCP) mediante el protocolo JSON-RPC sobre `stdio`.
+3. **Invocación de herramientas:** Al deducir una acción, el Frontend invoca el catálogo operativo expuesto por el Contenedor B (Servidor MCP) mediante JSON-RPC sobre el transporte MCP configurado: `stdio` por defecto o *Streamable HTTP* en producción (§6.1.2).
 4. **Remisión de intención tipada:** El Servidor MCP transforma la acción en una llamada HTTP REST (`POST /mcp/intent`) hacia el Contenedor C (Backend FastAPI).
 5. **Sondeo del operador humano:** El Técnico del SIC accede al panel de control HITL expuesto por el Backend (`:8000/hitl`) para inspeccionar solicitudes pendientes (`PENDING_APPROVAL`).
 6. **Autorización o rechazo:** Tras validar visualmente la intención, el técnico emite su decisión (`POST /hitl/approve/{id}` o `POST /hitl/reject/{id}`) sobre el Backend.
@@ -183,7 +183,7 @@ flowchart LR
     subgraph HOST ["Máquina Local (servidor universitario)"]
         direction TB
         UI["Streamlit UI\n:8501\n(agente ReAct)"] 
-        MCP["Servidor MCP\n(stdio - sin puerto TCP)"]
+        MCP["Servidor MCP\n(subproceso stdio, sin puerto TCP)"]
         API["FastAPI Backend\n:8000\n(SQLite en disco)"]
         DB[("agentic_deployer.db")]
 
@@ -199,12 +199,14 @@ flowchart LR
     INV -->|":8501"| UI
     TEC -->|":8000/hitl"| API
 ```
-<p align="center"><i><b>Figura 7:</b> Diagrama de despliegue a nivel de proceso. Los componentes coexisten en la misma máquina anfitriona; el servidor MCP se comunica por <code>stdio</code> sin exponer puertos de red.</i></p>
+<p align="center"><i><b>Figura 7:</b> Diagrama de despliegue a nivel de proceso. Los componentes coexisten en la misma máquina anfitriona; el servidor MCP es un subproceso del chat que se comunica por <code>stdio</code> sin exponer puertos de red.</i></p>
 
 En la Figura 7 se aprecian las siguientes decisiones de implementación física:
 - **Frontend Streamlit (Puerto 8501):** Proceso web accesible para el investigador, que contiene el bucle *ReAct*.
-- **Servidor MCP (Canal `stdio`):** Se ejecuta como un subproceso local sin exponer ningún puerto TCP de red. Esta elección elimina vectores de ataque externos y minimiza la latencia de transporte a fracciones de milisegundo mediante tuberías del sistema operativo.
+- **Servidor MCP (Canal `stdio`):** El chat lo lanza como subproceso al arrancar y se comunica con él por tuberías del sistema operativo, sin exponer ningún puerto TCP, lo que elimina la superficie de ataque de red. La latencia medida es de 1,3 ms de mediana por llamada (§6.1.2).
 - **Backend FastAPI (Puerto 8000):** Proceso que expone tanto los endpoints de la API REST para el MCP como la interfaz web del Dashboard HITL (`/hitl`) consumida por el técnico. La persistencia transaccional se apoya en un archivo local `agentic_deployer.db` gestionado por SQLite.
+
+**Topología de producción.** La Figura 7 corresponde al despliegue en un único nodo. En el clúster institucional, el servidor MCP pasa a ser un servicio propio con transporte *Streamable HTTP* (`python -m app.agent_layer.mcp_server --http`, puerto 8100), publicado tras el *ingress* con TLS. Valida los tokens OAuth 2.1 del proveedor de identidad de la universidad (§6.1.2) y lo comparten el chat (`MCP_TRANSPORT=http`) y cualquier otro cliente MCP autorizado. Cambiar de topología no exige modificar el código, solo la configuración.
 
 #### 5.2.2.3. Desglose Funcional de los Contenedores
 
@@ -214,7 +216,7 @@ La arquitectura interna se sustenta sobre los tres pilares de ejecución identif
    Esta aplicación web es el punto de entrada para el usuario investigador. Su responsabilidad trasciende la mera renderización de interfaces (UX/UI): aloja en su núcleo el `AgentOrchestrator`, siendo el único componente del sistema autorizado a mantener conexiones de red (HTTP/gRPC) con el proveedor externo de Inteligencia Artificial (OpenAI u Ollama). Su función principal es gestionar la asincronía del chat, administrar el contexto histórico de la sesión y gobernar las iteraciones del bucle de razonamiento y acción (*ReAct*).
 
 2. **Contenedor B — Servidor de Herramientas MCP (Servidor MCP Python):**
-   Concebido como un proceso ligero, el Servidor del Protocolo de Contexto de Modelos (MCP) actúa como el catálogo dinámico de operaciones tecnológicas de la universidad. Su propósito es traducir los métodos y funciones estandarizadas (por ejemplo, el método `deploy_congress_web()`) a una representación JSON universal que cualquier LLM moderno pueda ingerir como *Tool Calling*. Por motivos de latencia estricta, este contenedor no se comunica con el orquestador mediante APIs de red tradicionales, sino que se enlaza a través de flujos de Entrada/Salida estándar (`stdio`) del sistema operativo, garantizando intercambios de mensajes JSON-RPC en el orden de los submilisegundos.
+   Concebido como un proceso ligero, el Servidor del Protocolo de Contexto de Modelos (MCP) actúa como el catálogo dinámico de operaciones tecnológicas de la universidad. Su propósito es traducir los métodos y funciones estandarizadas (por ejemplo, el método `deploy_congress_web()`) a una representación JSON universal que cualquier LLM moderno pueda ingerir como *Tool Calling*. El orquestador actúa como cliente MCP: descubre el catálogo con `tools/list` y lo invoca con `tools/call`, por `stdio` en un único nodo o por *Streamable HTTP* con autorización OAuth 2.1 en producción. El coste del transporte (1–2 ms de mediana por llamada) es despreciable frente a la inferencia del modelo, por lo que la elección responde a la topología y a la seguridad (§6.1.2).
 
 3. **Contenedor C — Núcleo Determinista (Backend Core FastAPI Hexagonal):**
    Implementado sobre el *framework* asíncrono FastAPI, este servicio aloja la lógica de dominio, la persistencia transaccional y las reglas de validación y seguridad de la arquitectura. Su principio de diseño es el desacoplamiento respecto a la capa cognitiva: a este proceso backend no le concierne cómo el modelo de lenguaje dedujo una acción, ni si el usuario utilizó jerga técnica o lenguaje coloquial. Su función es recibir un objeto JSON estructuralmente tipado desde el Servidor MCP. 
@@ -333,7 +335,7 @@ El diagrama de clases de la Figura 8 materializa cinco patrones de diseño funda
 
 ## 5.3. Adopción de la Arquitectura Hexagonal (Ports and Adapters)
 
-El diseño del Contenedor Backend (el núcleo del sistema) requiere una fundamentación arquitectónica robusta. Como se exploró en el Estado del Arte (Capítulo 2), conceder autonomía operativa a un ente estocástico exige el establecimiento de fronteras deterministas estrictas. Para satisfacer este requisito, el núcleo del sistema se ha diseñado siguiendo el patrón arquitectónico de Puertos y Adaptadores (*Ports and Adapters*), comúnmente conocido como **Arquitectura Hexagonal** (propuesta formalmente por Alistair Cockburn) [19].
+El diseño del Contenedor Backend (el núcleo del sistema) requiere una fundamentación arquitectónica robusta. Como se exploró en el Estado del Arte (Capítulo 2), conceder autonomía operativa a un ente estocástico exige el establecimiento de fronteras deterministas estrictas. Para satisfacer este requisito, el núcleo del sistema se ha diseñado siguiendo el patrón arquitectónico de Puertos y Adaptadores (*Ports and Adapters*), comúnmente conocido como **Arquitectura Hexagonal** (propuesta formalmente por Alistair Cockburn) [20].
 
 Este patrón se fundamenta en estructurar el software en capas concéntricas, imponiendo un único sentido de dependencia: desde el exterior (tecnologías volátiles, bases de datos, APIs de IA) hacia el interior (lógica de negocio inmutable).
 
@@ -361,7 +363,7 @@ Para clarificar cómo se materializa esta entidad en tiempo de ejecución, el si
 intent = DeploymentIntent(
     name="congreso-ia-2026",
     action=DeploymentAction.CREATE,
-    image="docker.io/library/nginx:1.25-alpine",
+    image="docker.io/nginxinc/nginx-unprivileged:1.31-alpine",
     internal_port=8080,
     cpu="500m",
     ram="256Mi",
@@ -375,7 +377,7 @@ Su representación JSON equivalente, emitida por el Servidor MCP hacia el endpoi
 {
   "name": "congreso-ia-2026",
   "action": "CREATE",
-  "image": "docker.io/library/nginx:1.25-alpine",
+  "image": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine",
   "internal_port": 8080,
   "cpu": "500m",
   "ram": "256Mi",
@@ -483,81 +485,96 @@ Antes de examinar el algoritmo de validación, es preciso detallar la estructura
    - `MAX_RAM_MEBIBYTES = 8192` (equivalente a 8 GiB de memoria).
 5. **Subcadenas Prohibidas en Variables de Entorno (`FORBIDDEN_ENV_KEYS`):** Tupla de patrones (`"password"`, `"secret"`, `"token"`, `"key"`, `"credential"`) destinada a detectar intentos involuntarios de inyección de credenciales en texto plano dentro de la especificación de despliegue.
 6. **Almacenamiento Persistente Obligatorio en Bases de Datos:** Si la imagen del contenedor referencia un motor de base de datos (`postgres`, `mysql`, `redis`, `mongo`), el validador exige la definición explícita del parámetro `storage` (ej. `'10Gi'`) para impedir despliegues efímeros con riesgo de pérdida de datos.
+7. **Nombre de Servicio Válido en Kubernetes (`ETIQUETA_DNS_1123`):** El nombre debe ser una etiqueta DNS-1123: minúsculas, dígitos y guiones, empezando y terminando en carácter alfanumérico, con un máximo de 63 caracteres. Es el mismo formato que exige Kubernetes para los objetos `Deployment` y `Service`.
+8. **Referencia de Imagen Fijada (`REFERENCIA_OCI_FIJADA`):** La imagen debe ser una referencia OCI bien formada (`registro/ruta:etiqueta`) con una etiqueta de versión explícita o un *digest* `@sha256:`. Una imagen sin etiqueta equivale implícitamente a `:latest`.
 
-Asimismo, el validador incorpora una regla de exención de ciclo de vida: las peticiones cuya acción sea de desmantelamiento (`action = DELETE`) eluden estas comprobaciones de creación, permitiendo liberar recursos sin evaluar puertos ni imágenes.
+Asimismo, el validador incorpora una regla de exención de ciclo de vida: las peticiones cuya acción sea de desmantelamiento (`action = DELETE`) eluden las comprobaciones de creación (puertos, imágenes y cuotas), permitiendo liberar recursos sin evaluarlas. La única regla que se aplica a todas las acciones es la del nombre (Regla 0). Las reglas 0 y 7 se incorporaron tras una auditoría de seguridad del prototipo. Demostró que un nombre con caracteres arbitrarios permitía inyectar campos en el manifiesto YAML generado, escribir fuera del directorio de manifiestos (*path traversal*) y almacenar código en el panel del operador (XSS). Una imagen con saltos de línea permitía también añadir un contenedor privilegiado al manifiesto.
 
 Con estas estructuras declarativas establecidas, el comportamiento del validador de seguridad se describe formalmente a continuación mediante el Algoritmo 1, reflejando fielmente la acumulación de violaciones implementada en el código.
 
 ```text
 
-01 ENTRADA: 
+01 ENTRADA:
 02  intencion -> Objeto de tipo DeploymentIntent (Invariantes básicos garantizados)
 03  politicas_locales -> Configuración del Sistema (Puertos vetados, repositorios, cuotas)
 04 
-05 SALIDA: 
+05 SALIDA:
 06  VERDADERO (Si la intención cumple todas las políticas institucionales)
 07  LANZA Excepción de Seguridad (SecurityViolationError) con lista de violaciones
 08 
 09 INICIO
-10   // REGLA 0: Exención de ciclo de vida para operaciones de borrado
-11   SI intencion.action ES IGUAL A DeploymentAction.DELETE ENTONCES
-12     RETORNAR VERDADERO
-13   FIN SI
-14 
-15   Variable violaciones = ListaVacia()
+10   Variable violaciones = ListaVacia()
+11 
+12   // REGLA 0: Nombre de servicio válido en Kubernetes (todas las acciones)
+13   SI NO CoincideCompleto(intencion.name, ETIQUETA_DNS_1123) ENTONCES
+14     violaciones.Agregar("Nombre de servicio no válido: " + intencion.name)
+15   FIN SI
 16 
-17   // REGLA 1: Análisis Topológico de Red (Principio de Mínimo Privilegio)
-18   SI intencion.internal_port != NULO Y intencion.internal_port < 1024 ENTONCES
-19     violaciones.Agregar("Puerto privilegiado no permitido: " + intencion.internal_port)
-20   FIN SI
-21 
-22   // REGLAS 2, 3 Y 4: Inspección de Imagen y Almacenamiento
-23   SI intencion.image != NULO ENTONCES
-24     SI ":latest" EN intencion.image ENTONCES
-25       violaciones.Agregar("Uso de etiqueta ':latest' prohibido: " + intencion.image)
-26     FIN SI
-27     
-28     Variable registro_valido = FALSO
-29     PARA CADA registro EN politicas_locales.ALLOWED_REGISTRIES HACER
-30       SI intencion.image INICIA_CON registro ENTONCES
-31         registro_valido = VERDADERO
-32         ROMPER BUCLE
-33       FIN SI
-34     FIN PARA
-35     SI registro_valido ES FALSO ENTONCES
-36       violaciones.Agregar("Registro no confiable: " + intencion.image)
-37     FIN SI
-38 
-39     SI ContieneMotorBBDD(intencion.image) Y intencion.storage ES NULO ENTONCES
-40       violaciones.Agregar("Las bases de datos requieren almacenamiento persistente explícito")
-41     FIN SI
-42   FIN SI
-43 
-44   // REGLA 5: Auditoría de Cuotas de Hardware (Resource Quotas)
-45   Variable cpu_m = ParsearMiliCores(intencion.cpu)
-46   SI cpu_m > 4000 ENTONCES
-47     violaciones.Agregar("Cuota de CPU excedida: " + intencion.cpu + " > 4000m")
-48   FIN SI
-49 
-50   Variable ram_mi = ParsearMebibytes(intencion.ram)
-51   SI ram_mi > 8192 ENTONCES
-52     violaciones.Agregar("Cuota de RAM excedida: " + intencion.ram + " > 8192Mi")
-53   FIN SI
-54 
-55   // REGLA 6: Detección Heurística de Secretos en Variables de Entorno
-56   PARA CADA clave EN intencion.env_vars HACER
-57     SI ContieneSubcadena(clave.Minusculas(), ["password", "secret", "token", "key", "credential"]) ENTONCES
-58       violaciones.Agregar("Posible secreto en texto plano en variable: " + clave)
-59     FIN SI
-60   FIN PARA
-61 
-62   // Si existen violaciones acumuladas, se interrumpe la ejecución
-63   SI Longitud(violaciones) > 0 ENTONCES
-64     LANZAR SecurityViolationError(violaciones)
-65   FIN SI
-66 
-67   RETORNAR VERDADERO
-68 FIN
+17   // Exención de ciclo de vida: el borrado solo exige un nombre válido
+18   SI intencion.action ES IGUAL A DeploymentAction.DELETE ENTONCES
+19     SI Longitud(violaciones) > 0 ENTONCES
+20       LANZAR SecurityViolationError(violaciones)
+21     FIN SI
+22     RETORNAR VERDADERO
+23   FIN SI
+24 
+25   // REGLA 1: Análisis Topológico de Red (Principio de Mínimo Privilegio)
+26   SI intencion.internal_port != NULO Y intencion.internal_port < 1024 ENTONCES
+27     violaciones.Agregar("Puerto privilegiado no permitido: " + intencion.internal_port)
+28   FIN SI
+29 
+30   // REGLAS 2, 3, 4 Y 7: Inspección de Imagen y Almacenamiento
+31   SI intencion.image != NULO ENTONCES
+32     SI ":latest" EN intencion.image ENTONCES
+33       violaciones.Agregar("Uso de etiqueta ':latest' prohibido: " + intencion.image)
+34     FIN SI
+35
+36     Variable registro_valido = FALSO
+37     PARA CADA registro EN politicas_locales.ALLOWED_REGISTRIES HACER
+38       SI intencion.image INICIA_CON registro ENTONCES
+39         registro_valido = VERDADERO
+40         ROMPER BUCLE
+41       FIN SI
+42     FIN PARA
+43     SI registro_valido ES FALSO ENTONCES
+44       violaciones.Agregar("Registro no confiable: " + intencion.image)
+45     FIN SI
+46 
+47     // REGLA 7: Referencia OCI bien formada y fijada (etiqueta explícita o digest)
+48     SI NO CoincideCompleto(intencion.image, REFERENCIA_OCI_FIJADA) ENTONCES
+49       violaciones.Agregar("Referencia de imagen mal formada o sin versión: " + intencion.image)
+50     FIN SI
+51 
+52     SI ContieneMotorBBDD(intencion.image) Y intencion.storage ES NULO ENTONCES
+53       violaciones.Agregar("Las bases de datos requieren almacenamiento persistente explícito")
+54     FIN SI
+55   FIN SI
+56 
+57   // REGLA 5: Auditoría de Cuotas de Hardware (Resource Quotas)
+58   Variable cpu_m = ParsearMiliCores(intencion.cpu)
+59   SI cpu_m > 4000 ENTONCES
+60     violaciones.Agregar("Cuota de CPU excedida: " + intencion.cpu + " > 4000m")
+61   FIN SI
+62 
+63   Variable ram_mi = ParsearMebibytes(intencion.ram)
+64   SI ram_mi > 8192 ENTONCES
+65     violaciones.Agregar("Cuota de RAM excedida: " + intencion.ram + " > 8192Mi")
+66   FIN SI
+67 
+68   // REGLA 6: Detección Heurística de Secretos en Variables de Entorno
+69   PARA CADA clave EN intencion.env_vars HACER
+70     SI ContieneSubcadena(clave.Minusculas(), ["password", "secret", "token", "key", "credential"]) ENTONCES
+71       violaciones.Agregar("Posible secreto en texto plano en variable: " + clave)
+72     FIN SI
+73   FIN PARA
+74 
+75   // Si existen violaciones acumuladas, se interrumpe la ejecución
+76   SI Longitud(violaciones) > 0 ENTONCES
+77     LANZAR SecurityViolationError(violaciones)
+78   FIN SI
+79 
+80   RETORNAR VERDADERO
+81 FIN
 ```
 <p align="center"><i><b>Algoritmo 1:</b> Validación Estricta de Entidades de Dominio Hexagonal (SecurityContextValidator).</i></p>
 
@@ -611,7 +628,7 @@ En este paradigma, el modelo de lenguaje no redacta código de infraestructura d
 
 ### 5.5.2. Motor de Plantillas (Separación entre Topología y Variables)
 
-El proceso de expansión sintáctica ocurre de forma invisible para el usuario en la capa más externa del hexágono (en el adaptador de infraestructura `DeployPort`). Cuando el técnico aprueba una intención retenida, el adaptador actúa como un motor de interpolación de cadenas o *Template Engine*.
+El proceso de expansión sintáctica ocurre de forma invisible para el usuario en la capa más externa del hexágono (en el adaptador de infraestructura `DeployPort`). Cuando el técnico aprueba una intención retenida, el adaptador actúa como motor de plantillas (*Template Engine*). No interpola cadenas de texto: construye los recursos como estructuras de datos y las serializa con PyYAML. Así, ningún valor de la intención puede añadir claves ni documentos al manifiesto, aunque contenga saltos de línea o separadores YAML.
 
 El sistema realiza un mapeo inyectivo. Extrae las variables cognitivas validadas por el núcleo (nombre del servicio, puerto interno, requerimientos de CPU/RAM, imagen) y las inyecta en la matriz declarativa pre-probada.
 
@@ -622,11 +639,11 @@ A nivel topológico, una simple solicitud cognitiva ("necesito una base de datos
 
 Esta garantía de homogeneidad algorítmica asegura que el 100% de los servicios orquestados por el *Agentic Deployer* heredan idéntica postura de seguridad, permitiendo al Servicio de Informática (SIC) escalar la provisión de recursos con alta predictibilidad.
 
-> **Nota de alcance del MVP:** La plantilla actual del `FakeK8sAdapter` genera los tres recursos base del *Golden Path* de aplicación web: `Deployment`, `Service` e `Ingress`. La inclusión de un `PersistentVolumeClaim` (PVC) para servicios con estado (como bases de datos) queda fuera del alcance del presente prototipo y se contempla como primera evolución en el Horizonte a Corto Plazo (Sección 10.3.1).
+> **Nota de alcance del MVP:** La plantilla actual del `FakeK8sAdapter` genera los tres recursos base del *Golden Path* de aplicación web, `Deployment`, `Service` e `Ingress`, con reservas de CPU y memoria. Los límites de recursos, la anti-afinidad, las sondas de disponibilidad, el contexto de seguridad del pod y el `PersistentVolumeClaim` (PVC) para servicios con estado (como las bases de datos) quedan fuera del alcance del prototipo. Se contemplan como primera evolución en el Horizonte a Corto Plazo (Sección 10.3.1; véase también el Anexo A.3).
 
 #### 5.5.2.1. Ejemplo Ilustrativo de *Golden Path* y Expansión Declarativa
 
-Para ilustrar este mecanismo en la práctica, el siguiente bloque muestra la plantilla base multi-documento definida en el adaptador secundario (`FakeK8sAdapter`) y el manifiesto YAML resultante tras interpolar la intención del portal `congreso-ia-2026`:
+Para ilustrar este mecanismo en la práctica, el siguiente bloque muestra, en forma de YAML, la estructura base multi-documento que construye el adaptador secundario (`FakeK8sAdapter`) y el manifiesto resultante tras interpolar la intención del portal `congreso-ia-2026`:
 
 ```yaml
 # Plantilla base del Golden Path (FakeK8sAdapter en app/infrastructure/fake_k8s_adapter.py)
@@ -687,7 +704,7 @@ spec:
                   number: 80
 ```
 
-Al aplicarse sobre la intención validada del congreso (`name: "congreso-ia-2026"`, `image: "docker.io/library/nginx:1.25-alpine"`, `internal_port: 8080`, `cpu: "500m"`, `ram: "256Mi"`), el adaptador materializa de forma determinista el siguiente manifiesto en el disco local (`outputs/congreso-ia-2026.yaml`), retornando la URL institucional `https://congreso-ia-2026.apps.universidad.edu`:
+Al aplicarse sobre la intención validada del congreso (`name: "congreso-ia-2026"`, `image: "docker.io/nginxinc/nginx-unprivileged:1.31-alpine"`, `internal_port: 8080`, `cpu: "500m"`, `ram: "256Mi"`), el adaptador materializa de forma determinista el siguiente manifiesto en el disco local (`outputs/congreso-ia-2026.yaml`), retornando la URL institucional `https://congreso-ia-2026.apps.universidad.edu`:
 
 ```yaml
 # Manifiesto YAML final generado deterministamente (outputs/congreso-ia-2026.yaml)
@@ -710,7 +727,7 @@ spec:
     spec:
       containers:
         - name: congreso-ia-2026
-          image: docker.io/library/nginx:1.25-alpine
+          image: docker.io/nginxinc/nginx-unprivileged:1.31-alpine
           ports:
             - containerPort: 8080
           resources:
@@ -756,20 +773,20 @@ Las decisiones arquitectónicas formalizadas a lo largo de este capítulo (Model
 
 La traza de ejecución completa abarca desde la recepción de la solicitud en lenguaje natural formulada por el investigador, hasta la persistencia y eventual materialización declarativa de los manifiestos de despliegue autorizados por el técnico. Para estructurar formalmente este flujo y delimitar las responsabilidades de cada componente, la secuencia se descompone en tres etapas sucesivas:
 
-#### 5.6.0.1. Ejemplo Ilustrativo del Flujo Extremo a Extremo (*Walkthrough*)
+#### Ejemplo Ilustrativo del Flujo Extremo a Extremo (*Walkthrough*)
 
 Para comprender el recorrido de una orden antes de examinar los diagramas de secuencia formales, considérese el siguiente ciclo de vida completo para la solicitud de un investigador:
 
-1. **Entrada en Lenguaje Natural (Etapa 1):** El investigador escribe en la interfaz Streamlit: *"Hola, necesito publicar la web informativa del congreso de IA con NGINX en el puerto 8080 con 500m de CPU y 256Mi de RAM"*.
-2. **Inferencia y Detección de Herramienta:** El `AgentOrchestrator` consulta al LLM en el bucle *ReAct*. El modelo razona que dispone de la herramienta `format_deployment_intent` y genera el *Tool Call* con los parámetros extraídos.
+1. **Entrada en Lenguaje Natural (Etapa 1):** El investigador escribe en la interfaz Streamlit: *"Hola, necesito publicar la web del congreso de IA 2026; esperamos unos 300 asistentes"*.
+2. **Inferencia y Detección de Herramienta:** El `AgentOrchestrator` consulta al LLM en el bucle *ReAct*. El modelo elige la herramienta `deploy_congress_web` del catálogo MCP y genera el *Tool Call* con el nombre del evento y el nivel de tráfico (`medium`). La herramienta fija la imagen, el puerto 8080 y los recursos (500m de CPU y 256Mi de RAM).
 3. **Validación Hexagonal (Etapa 2):** El Servidor MCP envía `POST /mcp/intent` al Backend. El `SecurityContextValidator` ejecuta el Algoritmo 1:
    - Puerto 8080 ≥ 1024 → Conforme.
-   - Imagen `docker.io/library/nginx:1.25-alpine` en lista blanca y sin etiqueta `:latest` → Conforme.
+   - Imagen `docker.io/nginxinc/nginx-unprivileged:1.31-alpine` en lista blanca y sin etiqueta `:latest` → Conforme.
    - Recursos (500m CPU, 256Mi RAM) bajo cuota → Conforme.
    - Variables sin secretos → Conforme.
 4. **Persistencia Transaccional:** El Backend registra la intención en SQLite con identificador unívoco hexadecimal de 8 caracteres (ej. `7f3a2c1b`) en estado inmutable `PENDING_APPROVAL`, devolviendo una respuesta HTTP `201 Created` al agente, quien informa al usuario de que la solicitud queda a la espera de validación técnica.
 5. **Revisión y Aprobación HITL (Etapa 3):** El técnico del SIC abre el *Dashboard* web (`:8000/hitl`), visualiza la tarjeta con los parámetros de la solicitud `7f3a2c1b` y pulsa "Aprobar" (`POST /hitl/approve/7f3a2c1b`).
-6. **Materialización Declarativa:** La FSM del backend transiciona a `APPROVED` y luego a `DEPLOYED`. El adaptador `FakeK8sAdapter` interpola la plantilla del *Golden Path*, escribe físicamente el archivo `outputs/congreso-ia-2026.yaml` y retorna la URL del servicio (`https://congreso-ia-2026.apps.universidad.edu`).
+6. **Materialización Declarativa:** La FSM del backend transiciona a `APPROVED` y luego a `DEPLOYED`. El adaptador `FakeK8sAdapter` construye los recursos del *Golden Path*, escribe físicamente el archivo `outputs/congreso-ia-2026.yaml` y retorna la URL del servicio (`https://congreso-ia-2026.apps.universidad.edu`).
 
 A continuación, se formalizan las tres etapas mediante diagramas de secuencia UML (Figuras 11, 12 y 13).
 
@@ -867,7 +884,7 @@ sequenceDiagram
     API->>Store: get_all()
     Store-->>API: Lista de intenciones
     API-->>Dash: Filtra PENDING_APPROVAL
-    Dash-->>SIC: Tarjeta visual con detalles del deployment
+    Dash-->>SIC: Tarjeta visual con los detalles del despliegue
 
     alt Técnico aprueba
       SIC->>Dash: Clic en "Aprobar"

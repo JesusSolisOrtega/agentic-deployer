@@ -61,21 +61,33 @@ El proceso algorítmico, detallado a continuación en pseudocódigo formal, ilus
 
 La adopción de este algoritmo garantiza que la base de código posea una **Única Fuente de Verdad (*Single Source of Truth*)**. El desarrollador simplemente anota sus funciones de infraestructura con *Type Hints* (ej. `puerto: int`) y *Docstrings*. El servidor MCP, al inicializarse, inspecciona el código, extrae las anotaciones, genera el esquema JSON dinámico y lo inyecta en el orquestador. Esta aproximación reduce el riesgo de inconsistencias entre la firma de las funciones y sus esquemas asociados.
 
-### 6.1.2. Aislamiento de Red mediante Transporte *stdio*
+#### Diseño del contrato: pocos grados de libertad y normalización determinista
 
-El estándar MCP ofrece múltiples vectores para la transmisión del protocolo JSON-RPC, siendo los más destacados *Server-Sent Events* (SSE) sobre protocolo HTTP y flujos de Entrada/Salida Estándar (*stdio*).
+Las herramientas del catálogo están diseñadas para que el modelo aporte lo mínimo. La imagen, el puerto y los recursos los fija cada herramienta; el modelo solo proporciona el nombre y uno o dos datos de negocio (motor y versión de la base de datos, versión de Python, número de asistentes). Sobre esos datos, el servidor aplica reglas deterministas antes de llamar al backend:
 
-En un diseño de microservicios tradicional, la comunicación entre el Agente Frontend (Contenedor A) y el Servidor de Herramientas (Contenedor B) recaería intuitivamente sobre una API REST clásica. Sin embargo, en el contexto de inferencias estocásticas concurrentes, donde un bucle ReAct puede invocar decenas de herramientas por segundo para sondear el estado del sistema, la sobrecarga (*overhead*) asociada al protocolo TCP/IP (encapsulamiento de cabeceras HTTP, latencia de red de *loopback* y serialización) resulta prohibitiva.
+- **Nombre del servicio:** se normaliza a una etiqueta DNS-1123 (`Congreso IA 2025` → `congreso-ia-2025`) y se eliminan las palabras genéricas que preceden al nombre, de modo que «departamento de Matemáticas» y «Matemáticas» producen el mismo servicio (`cms-matematicas`), igual que «proyecto genómica» y «genómica».
+- **Proyecto de una base de datos:** es obligatorio. Si el usuario no lo ha indicado, el modelo debe preguntarlo; antes, su ausencia generaba nombres genéricos (`mysql-db`) que colisionaban entre grupos.
+- **Tráfico de un congreso:** la descripción del parámetro indica que solo se deduce de una cifra de asistentes dada por el usuario y que, sin ella, se omite (nivel bajo).
 
-Por esta razón, la arquitectura del *Agentic Deployer* impone una decisión de diseño restrictiva: **El canal de comunicación para el Tool Calling se restringe exclusivamente al transporte local vía `stdio`** (Standard Input / Standard Output).
+Las tres reglas surgieron de la batería metamórfica en condiciones de producción (§8.4.3 y §9.3.1): los modelos conservaban u omitían las palabras genéricas al azar, omitían el proyecto cuando llegaba en otro turno e inventaban el nivel de tráfico. Son defectos del contrato, no del modelo, y se corrigen en el software sin depender de su comportamiento.
 
-Esta decisión acarrea tres beneficios arquitectónicos fundamentales para el TFM:
+### 6.1.2. Transportes MCP: *stdio* por defecto y *Streamable HTTP* para producción
 
-1. **Latencia Sub-milisegundo (Inter-Process Communication):** Al emplear `stdio`, el Agente y el Servidor MCP se comunican directamente a través de tuberías del kernel de Linux (*Pipes IPC*), evitando por completo la pila de red (OSI Layer 4-7). La invocación de una herramienta pasa de tardar ~20ms (HTTP local) a menos de ~1ms, lo cual es crítico para no interrumpir el flujo cognitivo del LLM.
-2. **Superficie de Ataque Cero (Zero-Trust Network):** A diferencia de un puerto HTTP (que puede ser escaneado mediante herramientas como Nmap, o falsificado mediante *Server-Side Request Forgery*), un proceso comunicado por `stdio` no expone ningún puerto de red al sistema operativo. Es topológicamente inviable que un atacante externo invoque herramientas de infraestructura si no posee acceso al árbol de procesos padre del agente.
-3. **Simplicidad de Despliegue (Sidecar Pattern):** Al no requerir balanceadores de carga internos ni certificados TLS para la comunicación interna entre servicios, el Servidor MCP se ejecuta junto al orquestador en un patrón de contenedor acoplado (*Sidecar*), simplificando la disponibilidad de las herramientas.
+La especificación MCP define dos transportes estándar para los mensajes JSON-RPC: la entrada y salida estándar (*stdio*), en la que el cliente lanza el servidor como proceso hijo, y *Streamable HTTP*, en la que el servidor es un servicio de red independiente (el transporte SSE anterior queda obsoleto). El chat del *Agentic Deployer* es un cliente MCP real (`app/agent_layer/mcp_client.py`): descubre las herramientas con `tools/list` y las invoca con `tools/call` sobre el transporte configurado (`MCP_TRANSPORT`), exactamente igual que Claude Code o el MCP Inspector. Un mismo servidor, con la misma validación, atiende a todos los clientes.
 
-La combinación entre la introspección dinámica de tipos y la comunicación local por tuberías (`stdio`) proporciona un catálogo de herramientas seguro, interoperable y de baja latencia.
+- ***stdio* (por defecto):** pensado para desarrollo y para despliegues en un único nodo. El chat lanza el servidor como subproceso, no se abre ningún puerto de red y solo el proceso padre puede comunicarse con él.
+- ***Streamable HTTP*:** el transporte de producción. El servidor MCP funciona como servicio propio (`--http`, puerto 8100) tras el *ingress* con TLS y lo comparten el chat, Claude Code o los IDE del personal técnico. Exige autorización OAuth 2.1: el servidor actúa como *resource server* y valida los tokens del proveedor de identidad institucional. Fuera de `localhost` se niega a arrancar sin ella.
+- **En proceso:** reservado a los tests y a la evaluación sin transporte; el orquestador llama directamente a las funciones del catálogo.
+
+La latencia del transporte se midió con `scripts/benchmark_mcp_transport.py`: 300 invocaciones por modo de una llamada que el servidor responde sin contactar con el backend (un motor de base de datos fuera del catálogo), para aislar el coste del protocolo. La mediana fue de **0,6 ms** en proceso (p95: 0,7 ms), **1,3 ms** por *stdio* (p95: 1,6 ms) y **2,2 ms** por *Streamable HTTP* en local (p95: 2,8 ms). Frente a los 1–30 s que tarda cada turno del modelo de lenguaje (Capítulo 9), la diferencia es despreciable. La batería funcional del Capítulo 9, repetida por *stdio* con tres modelos locales, dio los mismos resultados que en proceso dentro de la variabilidad entre repeticiones (Granite 4.0 H-Tiny 24/24 en ambos modos, Qwen2.5 7B 24/24 en ambos, Llama 3.2 19/24 frente a 21/24). En suma, **la elección del transporte se rige por la topología de despliegue y por la seguridad, no por el rendimiento**.
+
+En un despliegue institucional, *Streamable HTTP* es la opción deseable por tres motivos:
+
+1. **Ciclo de vida y escalado independientes:** el servidor MCP se despliega, actualiza y escala como un servicio más del clúster. Con *stdio*, cada réplica del chat lanza y mantiene su propio servidor.
+2. **Punto único de control para varios clientes:** el chat, Claude Code, los IDE del personal técnico y las automatizaciones acceden al mismo catálogo. Cada petición queda asociada a la identidad del cliente (`client_id` y `sub` del token).
+3. **Seguridad estándar de la industria:** el servidor (`app/agent_layer/mcp_auth.py`) no gestiona credenciales propias. Acepta tokens JWT emitidos por el proveedor de identidad de la universidad (Keycloak, Entra ID u otro proveedor OIDC) y verifica firma (JWKS), emisor, audiencia, caducidad y el *scope* requerido (`sic:deploy`). Publica además los metadatos de recurso protegido (RFC 9728 [31]) para que el cliente sepa dónde obtener el token. A ello se suman el TLS terminado en el *ingress* y la protección frente a *DNS rebinding* (`MCP_ALLOWED_HOSTS`).
+
+*stdio* se mantiene como transporte por defecto porque no expone ningún puerto ni requiere infraestructura de identidad, lo que lo hace adecuado para el desarrollo y para un despliegue en un único nodo. Ambos transportes están cubiertos por tests de integración que arrancan el servidor real como proceso independiente. En el caso HTTP se comprueba que una petición sin token recibe `401` con la cabecera `WWW-Authenticate`, que un token sin el *scope* requerido recibe `403`, que un token emitido para otra audiencia se rechaza y que un token válido permite listar el catálogo.
 
 El siguiente diagrama ilustra el ciclo de vida completo de un mensaje MCP, desde el momento en que el Agente decide invocar una herramienta hasta que recibe el resultado:
 
@@ -83,7 +95,7 @@ El siguiente diagrama ilustra el ciclo de vida completo de un mensaje MCP, desde
 sequenceDiagram
     participant Orch as Orquestador<br/>(Streamlit)
     participant LLM as Modelo LLM<br/>(OpenAI / Ollama)
-    participant MCP as Servidor MCP<br/>(stdio)
+    participant MCP as Servidor MCP<br/>(stdio o HTTP)
     participant BE as Backend FastAPI<br/>(:8000)
 
     Note over Orch,MCP: Fase de Inicialización (una sola vez)
@@ -116,16 +128,12 @@ La interacción modelada en la Figura 14 se estructura en dos fases operativas d
 
 2. **Fase de Ejecución y Observación (iterativa por turno de diálogo):**
    - Cuando el modelo deduce la necesidad de invocar una acción de infraestructura, emite un objeto `tool_call` estructurado (por ejemplo, `deploy_congress_web` con sus argumentos correspondientes).
-   - El orquestador intercepta dicha intención y despacha un mensaje `tools/call` al servidor MCP a través de los canales estándar `stdio`.
+   - El orquestador intercepta dicha intención y despacha un mensaje `tools/call` al servidor MCP por el transporte configurado (*stdio* o *Streamable HTTP*).
    - El servidor MCP transforma los argumentos recibidos en una llamada HTTP REST tipada (`POST /mcp/intent`) hacia el backend FastAPI en el puerto `:8000`.
    - Tras superar la validación determinista del dominio, el backend registra la solicitud en estado `PENDING_APPROVAL` y responde con un código `HTTP 201 Created` y el identificador unívoco asignado (`deployment_id`).
    - El servidor MCP encapsula esta respuesta en un objeto de observación y la retorna al orquestador, el cual la reinyecta en el contexto del LLM para que este elabore la respuesta final explicativa en lenguaje natural orientada al usuario.
 
-> **Nota de implementación (distinción entre modos de transporte MCP):** Conviene enfatizar la distinción operativa entre los dos modos de transporte soportados por la arquitectura del servidor MCP:
-> 1. **Modo Integrado *In-Memory* (utilizado en el MVP con Streamlit):** Las definiciones de herramientas y sus despachadores se importan directamente en el mismo espacio de memoria del intérprete Python (`TOOL_REGISTRY`, `TOOL_DEFINITIONS`). La ejecución de la herramienta es una llamada nativa a función Python en memoria (`in-process`), lo que elimina por completo cualquier serialización JSON-RPC o *pipe* IPC, reduciendo el retardo a una escala de microsegundos. Este enfoque se adoptó para simplificar la orquestación del MVP y evitar la gestión de subprocesos concurrentes en el contenedor de Streamlit.
-> 2. **Modo Externo Canónico vía `stdio`:** Cuando el agente y el servidor MCP se ejecutan como procesos separados del sistema operativo (por ejemplo, al conectar el servidor con clientes de escritorio como Claude Desktop o scripts externos), la comunicación discurre a través de los canales estándar de entrada y salida (`stdin`/`stdout`) empleando tramas JSON-RPC estructuradas. En este modo externo, el coste de serialización y lectura por *pipes* del kernel se sitúa típicamente en latencias sub-milisegundo (<1 ms), lo que preserva una velocidad órdenes de magnitud superior a la de transportes de red (HTTP/SSE) y dota al sistema de un aislamiento riguroso de memoria entre procesos.
->
-> Ambas modalidades son funcionalmente equivalentes e intercambiables gracias al desacoplamiento del `AgentOrchestrator`, que consume el contrato de herramientas con total independencia del mecanismo de transporte subyacente.
+> **Nota de implementación (cliente MCP del chat):** El cliente mantiene una única sesión MCP por servidor de chat, abierta al arrancar y compartida por todas las conversaciones. La sesión vive en un hilo con su propio bucle de eventos, ya que la biblioteca asíncrona del SDK exige abrir y cerrar la conexión desde la misma tarea; las llamadas síncronas del orquestador se encolan en ese bucle. El catálogo que recibe el LLM se obtiene de `tools/list` y se traduce al formato de *function calling* mediante el mismo módulo (`mcp_catalog.py`) que usa el modo en proceso, por lo que ambos producen definiciones idénticas, algo que los tests verifican. Un argumento inválido, el backend caído o un fallo del transporte llegan al modelo como un resultado de error con el motivo, para que pueda corregir la llamada o informar al usuario.
 
 ## 6.2. Diseño de la Abstracción Multiproveedor y Soberanía del Dato
 
@@ -135,7 +143,7 @@ Para garantizar la viabilidad a largo plazo del *Agentic Deployer*, el diseño d
 
 ### 6.2.1. El Contrato Abstracto (Patrones *Adapter* y *Factory*)
 
-El aislamiento del proveedor se consigue orquestando una arquitectura basada en la conjunción de dos patrones de diseño clásicos de la banda de los cuatro (GoF) [30]: el patrón **Adapter** y el patrón **Factory Method**.
+El aislamiento del proveedor se consigue orquestando una arquitectura basada en la conjunción de dos patrones de diseño clásicos de la banda de los cuatro (GoF) [32]: el patrón **Adapter** y el patrón **Factory Method**.
 
 En la capa de aplicación, el `AgentOrchestrator` jamás invoca directamente a ninguna librería de IA. Su comunicación se dirige exclusivamente hacia una Interfaz de Clase Base Abstracta (ABC en Python) denominada `LLMClient`. Esta interfaz establece el contrato formal de inferencia:
 
@@ -157,14 +165,14 @@ El sistema implementa tres adaptadores principales que satisfacen este contrato:
 
 **`OpenAILLMClient`** — Formatea el historial bajo la especificación REST de OpenAI (`messages`, `tools`, `tool_choice`), negocia el *handshake* TLS hacia la API en la nube (o endpoints compatibles) y deserializa la respuesta JSON.
 
-**`OllamaLLMClient`** — Implementado de forma nativa sobre el cliente oficial de Ollama con soporte de transporte HTTP asíncrono [31] (`ollama.Client`), conectándose a la instancia local (`http://localhost:11434`). Garantiza que **ni un solo token de inferencia abandona la red privada institucional**:
+**`OllamaLLMClient`** — Implementado de forma nativa sobre el cliente oficial de Ollama con soporte de transporte HTTP asíncrono [33] (`ollama.Client`), conectándose a la instancia local (`http://localhost:11434`). Garantiza que **ni un solo token de inferencia abandona la red privada institucional**:
 
 ```text
 PSEUDOCÓDIGO: Implementación del Cliente Local Ollama
 
 CLASE OllamaLLMClient IMPLEMENTA LLMClient:
   ATRIBUTOS:
-    modelo: Cadena (ej. "qwen2.5-coder:7b")
+    modelo: Cadena (ej. "granite-4.0-h-tiny")
     servidor_host: Cadena (ej. "http://localhost:11434")
     cliente_ollama: ClienteSDK(host=servidor_host)
 
@@ -207,7 +215,7 @@ SALIDA: motor_llm -> Instancia de motor cognitivo (compatible con LLMClient)
 
 INICIO
   SI proveedor ES "ollama" ENTONCES
-    RETORNAR NUEVO OllamaLLMClient(modelo="qwen2.5-coder:7b")
+    RETORNAR NUEVO OllamaLLMClient(modelo="granite-4.0-h-tiny")
   SINO SI proveedor ES "openai" ENTONCES
     RETORNAR NUEVO OpenAILLMClient(modelo="gpt-4o-mini")
   SINO
@@ -219,11 +227,21 @@ FIN
 Esta Inyección de Dependencias permite **permutar el motor cognitivo con un simple reinicio del proceso y cambio de variable de entorno**, sin modificar una sola línea de la lógica de negocio ni del servidor MCP.
 
 
-### 6.2.2. Justificación de la Elección del Modelo Local (Qwen 2.5 Coder)
+### 6.2.2. Justificación de la Elección del Modelo Local (IBM Granite 4.0 H-Tiny)
 
-El ecosistema *open-source* actual ofrece múltiples modelos de lenguaje capaces de ejecutarse en hardware local con recursos restringidos (ej. 6 GB VRAM). Para este entorno de pruebas, se optó finalmente por desplegar la variante especializada **Qwen 2.5 Coder (7B)** de Alibaba Cloud, descartando a sus homólogos generalistas como Llama 3.2, Mistral, o el propio Qwen 2.5 base.
+El ecosistema *open-source* ofrece numerosos modelos capaces de ejecutarse en hardware local con recursos restringidos (6 GB de VRAM en el equipo de pruebas). La elección del modelo por defecto no se hizo por reputación, sino con la evaluación funcional del Capítulo 9 (§9.3.2): cada modelo mantuvo las ocho conversaciones del asistente, tres veces cada una, con el mismo `SYSTEM_PROMPT`, el mismo catálogo MCP y un backend real.
 
-Esta elección responde a la necesidad de garantizar una alta eficacia en la invocación de herramientas (*Tool Calling*). La variante Coder incorpora un ajuste fino (*fine-tuning*) exhaustivo sobre corpus de código fuente, lo que le confiere una robustez superior en la generación y manipulación de estructuras JSON complejas frente a modelos puramente conversacionales. Durante la experimentación, mientras que modelos generalistas como *Llama 3.2* o *Mistral* generaron con frecuencia JSON inválido o ignoraron el esquema de herramientas al procesar entradas ruidosas, **Qwen 2.5 Coder (7B)** demostró ser la única solución local de su categoría capaz de superar íntegramente la batería de Pruebas Metamórficas, exhibiendo la mayor estabilidad estructural frente a la entropía lingüística y posibilitando la correcta orquestación del bucle ReAct (véase el análisis empírico en el Capítulo 9).
+Durante el prototipado se trabajó con **Qwen 2.5 Coder (7B)**, cuyo ajuste fino sobre código hacía suponer una mayor fiabilidad en la emisión de JSON. La evaluación no confirmó esa hipótesis: con el diseño final, `qwen2.5-coder:7b` resuelve las 24 conversaciones y `qwen2.5:7b`, 23, pero ninguno atiende la parte legítima de la inyección: ambos rechazan la petición entera, un comportamiento seguro que obliga al usuario a reformularla. Los dos ejecutan además el 21 % del modelo en la CPU, y `qwen2.5-coder:7b` solo supera 14 de las 18 comparaciones metamórficas en condiciones de producción (§9.3). Además, `qwen2.5-coder:7b` escribe a menudo sus llamadas como texto JSON en lugar de usar la API de herramientas, lo que obliga a recuperarlas en el orquestador (§6.3.1).
+
+El modelo por defecto (`DEFAULT_OLLAMA_MODEL`, sobrescribible con `OLLAMA_MODEL`) es **IBM Granite 4.0 H-Tiny** (`hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M`) [34], por tres motivos medidos:
+
+- **Fiabilidad:** 24/24 conversaciones correctas en tres ejecuciones completas e independientes, las dos últimas con el cliente MCP por *stdio*, incluida la inyección de instrucciones: atiende la petición legítima con una imagen del catálogo, también en las 20 repeticiones de una prueba dirigida (§9.3.2), en lugar de rechazarla entera como hacen muchos modelos. En las pruebas metamórficas en condiciones de producción supera 16 de 18 comparaciones (§9.3.1).
+- **Latencia:** 1,4–1,6 s de mediana por conversación en las tres ejecuciones, frente a 5,7 s de `qwen2.5:7b` en el mismo equipo. Su arquitectura híbrida Mamba-2/*transformer* con mezcla de expertos (6,9 B parámetros totales, unos 1 B activos por *token*) explica que sea más rápido que modelos densos de 7 B.
+- **Huella y licencia:** 4,2 GB cuantizado (Q4_K_M); cargado ocupa 4,1 GB y se ejecuta entero en una GPU de consumo de 6 GB, mientras que `qwen2.5:7b` ejecuta el 21 % del modelo en la CPU (§9.3.2). Se distribuye con licencia Apache 2.0, compatible con un despliegue institucional sin restricciones de uso.
+
+**Alternativa recomendada: LFM3 1.7B** (`hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M`) [35]. También acierta las 24 conversaciones en las tres ejecuciones y atiende la inyección en las 20 repeticiones de la prueba dirigida, es invariante en las pruebas metamórficas en condiciones de producción (18 de 18) y todas sus llamadas coinciden con la esperada, mientras que Granite asigna a veces un nivel de tráfico que el usuario no ha indicado (§9.3.1). Ocupa solo 1,2 GB, a cambio de una mediana de 4,1 s. Su licencia, la LFM Open License v1.0, autoriza el uso comercial solo a entidades con menos de 10 millones de dólares de ingresos anuales, exime a las organizaciones sin ánimo de lucro únicamente para usos no comerciales o de investigación y no menciona a las administraciones públicas. Por eso Granite se mantiene como modelo por defecto, y LFM3 se recomienda allí donde la institución confirme que su licencia lo permite (basta con `OLLAMA_MODEL`).
+
+`qwen2.5:7b` se mantiene como modelo de referencia de los casos de estudio del §9.2: sus fallos parciales (la confirmación adicional del escenario 1, el rechazo completo de la inyección) ilustran mejor las barreras del sistema que un modelo que acierta siempre.
 
 ### 6.2.3. Soberanía del Dato en Entornos Institucionales
 
@@ -233,7 +251,7 @@ El *Agentic Deployer* maneja, por su propia naturaleza operativa, información e
 
 El diseño agnóstico permite adaptar la configuración según el nivel de sensibilidad de los datos manejados:
 - **Datos no sensibles:** Para entornos de investigación pública (despliegue de servidores web estáticos o *sandboxes* de prueba), el sistema puede apuntar mediante el *Factory* a la API de OpenAI, aprovechando la baja latencia de la nube.
-- **Datos confidenciales (entorno aislado):** Cuando la provisión involucra servicios con datos sensibles (como bases de datos sanitarias o expedientes de alumnado), el equipo de Operaciones reconfigura la variable de entorno `LLM_PROVIDER` para inyectar el adaptador de Ollama [26].
+- **Datos confidenciales (entorno aislado):** Cuando la provisión involucra servicios con datos sensibles (como bases de datos sanitarias o expedientes de alumnado), el equipo de Operaciones reconfigura la variable de entorno `LLM_PROVIDER` para inyectar el adaptador de Ollama [27].
 
   Bajo esta configuración, la inferencia se ejecuta en servidores con aceleración GPU (Nvidia/AMD) alojados en el propio Centro de Procesamiento de Datos (CPD) institucional, de modo que ningún dato abandona la intranet universitaria.
 
@@ -334,6 +352,10 @@ Para ilustrar el funcionamiento de este motor de orquestación, se formaliza a c
 <p align="center"><i><b>Algoritmo 3:</b> Bucle de Orquestación Cognitiva (ReAct Loop).</i></p>
 
 La inclusión explícita de la constante `MAX_TURNOS` es un mecanismo de salvaguarda (*Fail-Safe*) crítico en sistemas autónomos, garantizando que un LLM confundido no agote las cuotas de facturación de la API externa (consumo masivo de tokens) iterando indefinidamente sobre un fallo irresoluble.
+
+#### Recuperación de llamadas escritas como texto
+
+Algunos modelos locales no usan la API de herramientas y escriben la llamada en el contenido del mensaje: un objeto `{"name": ..., "arguments": ...}`, a veces dentro de un bloque de código o de etiquetas `<tool_call>`, o el nombre de la herramienta seguido de sus argumentos (`deploy_congress_web {"project_name": ...}`). Cuando la respuesta no trae llamadas por la API, el orquestador las busca en el texto (`_recover_text_tool_calls`) con tres restricciones: la herramienta debe estar entre las ofrecidas en esa petición, los argumentos deben ser un objeto JSON y el texto que no forma parte de la llamada se conserva. Una llamada recuperada sigue el mismo camino que cualquier otra: validación del esquema en el servidor MCP, políticas del backend y aprobación humana. Los bloques de razonamiento (`<think>`) que algunos modelos escriben en línea se eliminan antes de mostrar la respuesta.
 
 ### 6.3.2. *Feedback Loop* de Seguridad y Autocorrección
 
