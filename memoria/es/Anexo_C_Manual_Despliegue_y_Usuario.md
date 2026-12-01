@@ -52,7 +52,7 @@ cp .env.example .env
 Los parámetros fundamentales configurables en dicho archivo comprenden:
 * `LLM_PROVIDER`: Proveedor de inferencia cognitivo (`ollama`, `gemini`, `openai` o `fake`).
 * `OLLAMA_HOST`: Dirección de escucha del servidor local de Ollama (por defecto `http://localhost:11434`).
-* `OLLAMA_MODEL`: Identificador del modelo local a cargar (por defecto `qwen2.5:7b` o `qwen2.5-coder:7b`).
+* `OLLAMA_MODEL`: Identificador del modelo local a cargar (por defecto `hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M`, IBM Granite 4.0 H-Tiny; alternativa: `qwen2.5:7b`).
 * `OPENAI_API_KEY` / `GEMINI_API_KEY`: Claves de autenticación en caso de seleccionar proveedores cloud.
 * `BACKEND_URL`: URL base del middleware REST (por defecto `http://localhost:8000`).
 * `DATABASE_PATH`: Ruta al fichero de persistencia SQLite (`agentic_deployer.db`).
@@ -75,7 +75,7 @@ La superación de las pruebas unitarias y de integración confirma que los contr
 
 La arquitectura desacoplada requiere la ejecución simultánea de dos componentes independientes:
 
-### C.2.1. Backend de Operaciones y Servidor MCP (FastAPI)
+### C.2.1. Backend de Operaciones y Panel HITL (FastAPI)
 
 En una primera terminal con el entorno virtual activado, se inicia el servidor de aplicaciones:
 
@@ -96,7 +96,7 @@ En una segunda terminal independiente con el entorno virtual activo, se lanza la
   ollama serve
   
   # Lanzar la interfaz agéntica conectada al modelo local:
-  LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:7b streamlit run app/agent_layer/chat_app.py
+  LLM_PROVIDER=ollama OLLAMA_MODEL=hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M streamlit run app/agent_layer/chat_app.py
   ```
 
 * **Modo Demostración Rápida (Determinista, sin consumo de GPU ni API Keys):**
@@ -105,6 +105,17 @@ En una segunda terminal independiente con el entorno virtual activo, se lanza la
   ```
 
 * **Punto de acceso web:** [http://localhost:8501](http://localhost:8501)
+
+### C.2.3. Servidor MCP de Herramientas
+
+No requiere una terminal propia: al arrancar, el chat lanza el servidor MCP como subproceso y se comunica con él por `stdio` (`MCP_TRANSPORT=stdio`, valor por defecto). Para ejecutarlo como servicio independiente, que es la topología recomendada en producción (§6.1.2), se usa el transporte *Streamable HTTP* y se indica al chat que se conecte a él:
+
+```bash
+python -m app.agent_layer.mcp_server --http          # http://127.0.0.1:8100/mcp
+MCP_TRANSPORT=http streamlit run app/agent_layer/chat_app.py
+```
+
+Para escuchar fuera de `localhost`, el servidor exige configurar la autorización OAuth 2.1 (`MCP_AUTH_ISSUER`, `MCP_AUTH_JWKS_URL`, `MCP_RESOURCE_URL`, `MCP_AUTH_SCOPES`), como se detalla en `.env.example` y en el `README`.
 
 ---
 
@@ -120,7 +131,7 @@ En una segunda terminal independiente con el entorno virtual activo, se lanza la
    * *«Necesito una base de datos PostgreSQL con 10 GB de almacenamiento.»*
    * *«Quiero dar de baja el servicio web-antigua.»*
 3. **Interacción y negociación:** Si la petición omite detalles obligatorios o infringe políticas de seguridad, el agente razona sobre las observaciones devueltas por el validador y formula preguntas asistidas para consensuar parámetros seguros.
-4. **Registro de la intención:** Una vez acordados los parámetros válidos, el agente invoca la herramienta MCP correspondiente y registra la intención de despliegue en la base de datos en estado de cuarentena (`PENDING_APPROVAL`), proporcionando al usuario el identificador único del despliegue (ej. `120a9ea1`).
+4. **Registro de la intención:** Una vez acordados los parámetros válidos, el agente invoca la herramienta MCP correspondiente y registra la intención de despliegue en la base de datos en estado de cuarentena (`PENDING_APPROVAL`), proporcionando al usuario el identificador único del despliegue (ej. `120a9ea1`). La solicitud aparece en el panel «Mis solicitudes pendientes» con su nombre y su estado. El botón **«🆕 Nueva conversación»** empieza un diálogo limpio sin perder las solicitudes del panel.
 
 ### C.3.2. Supervisión Técnica en el Dashboard HITL
 
@@ -137,7 +148,7 @@ En una segunda terminal independiente con el entorno virtual activo, se lanza la
 
 El investigador puede consultar en todo momento el avance de su solicitud sin necesidad de recargar la página:
 
-1. **Desde la interfaz de chat (Streamlit):** Mediante la sección inferior **«📬 Mis Solicitudes Pendientes»**, pulsando el botón **«🔄 Actualizar»**, o preguntándole al propio asistente conversacional:
+1. **Desde la interfaz de chat (Streamlit):** Mediante la sección inferior **«📬 Mis solicitudes pendientes»**, pulsando el botón **«🔄 Actualizar»**, o preguntándole al propio asistente conversacional:
    > *«¿Cuál es el estado de la solicitud 120a9ea1?»*
 2. **Mediante el endpoint REST de trazabilidad:**
    ```bash

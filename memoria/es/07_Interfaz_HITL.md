@@ -20,7 +20,7 @@ Otorgar credenciales de escritura directas (ej. un token con permisos de *Cluste
 
 ### 7.1.2. Responsabilidad Legal, ITIL y la Distribución de Responsabilidades
 
-Más allá de la viabilidad técnica, la adopción del patrón HITL es una exigencia legal y normativa. Los marcos de buenas prácticas de la industria, como **ITIL 4** (*Information Technology Infrastructure Library*) en su práctica de "Release Management" [32], así como los estándares ISO/IEC 27000 sobre ciberseguridad, exigen explícitamente el principio de trazabilidad y gobernanza de las acciones de red.
+Más allá de la viabilidad técnica, la adopción del patrón HITL es una exigencia legal y normativa. Los marcos de buenas prácticas de la industria, como **ITIL 4** (*Information Technology Infrastructure Library*) en su práctica de "Release Management" [36], así como los estándares ISO/IEC 27000 sobre ciberseguridad, exigen explícitamente el principio de trazabilidad y gobernanza de las acciones de red.
 
 Desde una perspectiva jurídica, un modelo de lenguaje carece de responsabilidad jurídica. Si el *Agentic Deployer* instanciara una configuración errónea que expusiera públicamente datos sensibles (provocando una vulneración del RGPD), la responsabilidad recaería legalmente sobre la institución y sus operadores, con independencia de que la especificación inicial hubiese sido deducida por el modelo.
 
@@ -127,13 +127,13 @@ Para mitigar este riesgo, la transición entre vértices del DAG se protege medi
 
 Gracias a este algoritmo determinista, si ocurre una pulsación doble, el primer *thread* (hilo de ejecución HTTP) cruzará el bloque de la Línea 18 y mutará la base de datos a `REJECTED`. El segundo *thread*, desfasado por milisegundos, evaluará la condición invariante de la Línea 18, detectará que el estado ya no es `PENDING_APPROVAL`, y abortará la transacción devolviendo inmediatamente un error `409 Conflict` a la capa frontal. 
 
-Esta verificación asegura consistencia transaccional [33] en la gestión de estados, aislando la lógica de despliegue frente a condiciones de carrera o accesos concurrentes.
+Esta verificación asegura consistencia transaccional [37] en la gestión de estados, aislando la lógica de despliegue frente a condiciones de carrera o accesos concurrentes.
 
 ## 7.3. El Dashboard Asíncrono de Operaciones
 
 La implementación efectiva del patrón *Human-In-The-Loop* requiere una separación de interfaces según el rol de usuario. El Investigador interactúa mediante una interfaz conversacional tolerante a la ambigüedad (Streamlit). Por el contrario, el Técnico de Operaciones (SIC) no interactúa mediante diálogo con el modelo, sino a través de un panel de control estructurado, determinista y de baja latencia.
 
-Para satisfacer esta dicotomía, se ha diseñado un segundo portal de acceso independiente del orquestador de IA: el **Dashboard de Operaciones** (`dash.html`), concebido arquitectónicamente como una *Single-Page Application* (SPA) ligera, servida directamente por el Backend Hexagonal de FastAPI.
+Para satisfacer esta dicotomía, se ha diseñado un segundo portal de acceso independiente del orquestador de IA: el **Dashboard de Operaciones** (`app/frontend/index.html`), concebido arquitectónicamente como una *Single-Page Application* (SPA) ligera, servida directamente por el Backend Hexagonal de FastAPI.
 
 ### 7.3.1. Estrategia de Sincronización: *Polling* Ligero vs. *WebSockets*
 
@@ -143,28 +143,31 @@ En arquitecturas web modernas fuertemente acopladas al tiempo real (como aplicac
 
 Consecuentemente, el TFM implementa una estrategia de **Polling Activo Ligero**. El *Dashboard* ejecuta bucles temporizados desde el navegador del técnico utilizando llamadas `fetch` nativas de JavaScript:
 
-1. **Interrogación Constante:** El cliente invoca el endpoint `GET /hitl/pending` a intervalos regulares (ej. cada 5.000 milisegundos).
+1. **Interrogación Constante:** El cliente invoca el endpoint `GET /hitl/pending` cada 3.000 milisegundos, junto con `GET /hitl/stats`, que devuelve los contadores de la cabecera (pendientes, aprobados y rechazados hoy) calculados a partir del estado persistido.
 2. **Procesamiento Eficiente y Transaccional:** El *Backend* delega la lectura de las intenciones pendientes en el repositorio local (SQLite). Mediante consultas estructuradas, este enfoque garantiza persistencia ACID y consistencia frente a reinicios inesperados, manteniendo el *overhead* al mínimo en el contexto del prototipo.
-3. **Inyección Dinámica:** El cliente recibe el *payload* JSON y reconstruye dinámicamente el Document Object Model (DOM), renderizando tarjetas visuales (*Cards*) para cada petición entrante.
+3. **Inyección Dinámica:** El cliente recibe el *payload* JSON y reconstruye el Document Object Model (DOM) solo cuando la cola cambia, con una fila de tabla por petición (una tarjeta en pantallas estrechas) y resaltando las recién llegadas. Todos los valores proceden de intenciones generadas por el agente, por lo que se escapan antes de insertarse en la página.
+4. **Sondeo consciente del contexto:** el sondeo se suspende mientras la pestaña está oculta y se reanuda al volver a ella. Si el backend no responde, el panel lo indica, muestra cuándo se actualizó por última vez y desactiva las decisiones hasta recuperar la conexión, para que el técnico no decida sobre datos desactualizados.
 
 Esta arquitectura desacoplada (*Stateless* en la capa de transporte) favorece la resiliencia del sistema. Si el portátil del Técnico de Operaciones pierde conectividad Wi-Fi, el estado del *Backend* permanece intacto; al recuperar la conexión, el siguiente ciclo de *polling* rehidratará el *Dashboard* con las peticiones acumuladas durante la ventana de desconexión.
 
 ### 7.3.2. Ejecución Diferida y Generación de Manifiestos Declarativos
 
-El *Dashboard* presenta al técnico los parámetros asociados a la intención de despliegue extraída por el agente: identificador único, imagen de contenedor, puerto de red y asignación de recursos de CPU y memoria.
+El *Dashboard* presenta al técnico los parámetros asociados a la intención de despliegue extraída por el agente: identificador único, servicio, tipo de acción (alta o baja), imagen de contenedor, puerto de red y recursos de CPU, memoria y almacenamiento persistente. El almacenamiento se destaca porque es el recurso cuya disponibilidad supervisa el técnico (§7.1.2). La imagen se descompone en registro, repositorio y etiqueta, y el registro institucional (Harbor del SIC) se distingue de los públicos.
+
+El panel no carga recursos externos (tipografías, scripts o estilos de terceros): funciona sin conexión a Internet y no revela a terceros la actividad del técnico.
 
 A partir de esta información, el técnico puede ejecutar dos acciones:
-- **Rechazar:** Envía una petición `POST /hitl/reject/{id}`, registrando el estado `REJECTED` en la máquina de estados (sección 6.2). La solicitud queda registrada en el repositorio para trazabilidad y auditoría, sin generar manifiestos en el sistema.
-- **Aprobar:** Envía una petición `POST /hitl/approve/{id}`. Al recibir la confirmación, el backend recupera la entidad `DeploymentIntent` y la transfiere al adaptador de despliegue (`DeployPort`).
+- **Rechazar:** Exige una confirmación (un segundo clic en pocos segundos), porque es una decisión definitiva. Envía una petición `POST /hitl/reject/{id}`, registrando el estado `REJECTED` en la máquina de estados (sección 6.2). La solicitud queda registrada en el repositorio para trazabilidad y auditoría, sin generar manifiestos en el sistema.
+- **Aprobar:** Envía una petición `POST /hitl/approve/{id}`; la aprobación de una baja también exige confirmación. Al recibir la confirmación, el backend recupera la entidad `DeploymentIntent` y la transfiere al adaptador de despliegue (`DeployPort`).
 
-En el adaptador, los parámetros validados se interpolan sobre plantillas predefinidas (*Golden Paths*) mediante la utilidad `textwrap.dedent`, generando la especificación declarativa en formato YAML. En la implementación de prueba actual, el manifiesto resultante se escribe en disco en la ruta local configurada (`{name}.yaml`), emulando el punto de entrega que en un entorno productivo sería remitido a la API de Kubernetes o a un repositorio GitOps gestionado por herramientas como ArgoCD (véase sección 10.3.2).
+En el adaptador, los parámetros validados completan plantillas predefinidas (*Golden Paths*), construidas como estructuras de datos y serializadas a YAML con PyYAML (sección 5.5.2). En la implementación de prueba actual, el manifiesto resultante se escribe en disco en la ruta local configurada (`{name}.yaml`), emulando el punto de entrega que en un entorno productivo sería remitido a la API de Kubernetes o a un repositorio GitOps gestionado por herramientas como ArgoCD (véase sección 10.3.2).
 
-En la **Figura 17** se ilustra la interfaz gráfica del Dashboard de Operaciones servida por el backend en `/frontend/index.html`. En la cabecera superior se expone la barra de métricas en tiempo real (`Pendientes: 1`, `Aprobados hoy: 4`, `Rechazados hoy: 1`) y el indicador de conexión con el backend (`● Online`). En la tabla central se muestra el registro en cuarentena correspondiente a la solicitud `dep-7f3a2c1b` generada por el agente para el servicio `congreso-ia-departamento`, con la acción tipada (`Crear`), la imagen (`nginx:alpine`), el puerto asignado (`8080`) y los límites de computación (`500m / 256Mi`). El técnico dispone de los controles visuales «Aprobar» y «Rechazar» para gobernar de forma determinista la transición atómica de la FSM.
+En la **Figura 17** se ilustra la interfaz gráfica del Dashboard de Operaciones servida por el backend en `/frontend/index.html`. En la cabecera se ven los contadores (`Pendientes: 1`, `Aprobados hoy: 3`, `Rechazados hoy: 1`) y el indicador de conexión con el backend (`● Online`). La tabla central muestra en cuarentena la solicitud `c2dfdd8f`, que el agente (Granite 4.0 H-Tiny) registró para el servicio `congreso-de-inteligencia-artificial-2026`: acción `CREAR`, imagen `docker.io/nginxinc/nginx-unprivileged:1.31-alpine` con el registro destacado, puerto `8080` y recursos `250m` de CPU y `128Mi` de RAM, fijados por la herramienta. La captura la genera `scripts/capture_screenshots.py` con el sistema real; los contadores de aprobadas y rechazadas proceden de cuatro solicitudes decididas por el propio script antes de la conversación. El técnico dispone de los controles visuales «Aprobar» y «Rechazar» para gobernar de forma determinista la transición atómica de la FSM.
 
 <div align="center">
-  <img src="img/dashboard_hitl.png" alt="Captura del Dashboard de Operaciones HITL" width="85%" />
+  <img src="../img/dashboard_hitl.png" alt="Captura del Dashboard de Operaciones HITL" width="85%" />
 </div>
-<p align="center"><i><b>Figura 17:</b> Captura de pantalla del Dashboard de Operaciones HITL (<code>app/frontend/index.html</code>) mostrando una petición pendiente de aprobación (<code>dep-7f3a2c1b</code>) y las métricas operativas consolidadas.</i></p>
+<p align="center"><i><b>Figura 17:</b> Captura de pantalla del Dashboard de Operaciones HITL (<code>app/frontend/index.html</code>) mostrando una petición pendiente de aprobación (<code>c2dfdd8f</code>) y las métricas operativas consolidadas.</i></p>
 
 ### 7.3.3. Diagrama de Secuencia del Flujo HITL
 
@@ -185,7 +188,7 @@ sequenceDiagram
     Store-->>API: List[DeploymentRecord]
     API-->>Dash: [{id, status...}]
   end
-  Dash-->>SIC: Renderiza tarjetas
+  Dash-->>SIC: Actualiza la cola
 
   Note over SIC,K8s: VECTOR A — Aprobación del despliegue
   SIC->>Dash: Clic en "Aprobar"
@@ -218,7 +221,7 @@ sequenceDiagram
 
 Como se documenta en la Figura 18, la interacción del técnico con el panel de control se articula a través de un ciclo continuo de sondeo y dos vectores mutuamente excluyentes de decisión:
 
-1. **Ciclo de Sondeo Asíncrono (*Polling*):** El *Dashboard* web ejecuta una petición periódica en segundo plano cada 3 segundos (`GET /hitl/pending`) contra la API de FastAPI. El backend consulta el repositorio transaccional SQLite (`get_all()`), filtra las intenciones que residen en estado `PENDING_APPROVAL` y devuelve la colección JSON. La interfaz del técnico rehidrata las tarjetas visuales de inspección de forma no intrusiva y sin refresco completo de página.
+1. **Ciclo de Sondeo Asíncrono (*Polling*):** El *Dashboard* web ejecuta una petición periódica en segundo plano cada 3 segundos (`GET /hitl/pending`) contra la API de FastAPI. El backend consulta el repositorio transaccional SQLite (`get_all()`), filtra las intenciones que residen en estado `PENDING_APPROVAL` y devuelve la colección JSON. La interfaz del técnico actualiza la cola de forma no intrusiva y sin refresco completo de página.
 2. **Vector A — Ruta de Aprobación y Materialización:** Cuando el operador valida técnica e institucionalmente los parámetros de la solicitud, acciona el control «Aprobar». El navegador remite una llamada `POST /hitl/approve` al backend. Este transiciona el registro a `APPROVED`, invoca el puerto de salida `deploy()` en el adaptador de infraestructura (`FakeK8sAdapter`), materializa el manifiesto declarativo YAML en el almacenamiento y consolida el estado final `DEPLOYED` en la base de datos, notificando el éxito a la interfaz con un código `HTTP 200`.
 3. **Vector B — Ruta de Denegación y Bloqueo:** Si la solicitud presenta anomalías o no se ajusta a las políticas departamentales, el técnico acciona el control «Rechazar». El *Dashboard* emite una llamada `POST /hitl/reject`. El backend omite cualquier llamada al adaptador de infraestructura, preservando la inmutabilidad del clúster, y conmuta atómicamente el estado del registro a `REJECTED` en SQLite (`save()`). La solicitud queda archivada de forma permanente para auditoría, respondiendo al operador con la confirmación de cancelación (`HTTP 200`).
 
@@ -247,11 +250,12 @@ INICIO
 
   // Mapeo semántico del estado técnico (FSM) a lenguaje natural
   Variable mensajes = NUEVO Diccionario(
-    "PENDING_APPROVAL" -> "Su solicitud está en cola, pendiente de revisión por el técnico SIC.",
-    "APPROVED" -> "El técnico SIC ha aprobado su solicitud. Despliegue en curso.",
-    "DEPLOYED" -> "Su servicio ha sido desplegado exitosamente.",
-    "REJECTED" -> "El técnico SIC ha rechazado esta solicitud.",
-    "FAILED" -> "El despliegue ha encontrado un error técnico en el clúster."
+    "PENDING_APPROVAL" -> "Tu solicitud está en cola y la revisará un técnico del SIC.",
+    "APPROVED" -> "El técnico ha aprobado tu solicitud y el despliegue está en curso.",
+    "DEPLOYED" -> "Tu servicio ya está disponible.",
+    "REJECTED" -> "El técnico ha rechazado la solicitud. Contacta con el SIC para conocer el motivo.",
+    "FAILED" -> "El despliegue ha fallado. Contacta con el SIC indicando el identificador.",
+    "DELETED" -> "El técnico ha aprobado la baja y el servicio se ha retirado."
   )
   
   Variable mensaje_contextual = mensajes[registro.estado_fsm]
@@ -267,45 +271,58 @@ La interfaz conversacional (`chat_app.py`) implementa un panel pasivo de seguimi
 
 **1. Extracción automática del ID de seguimiento:**
 
-Tras cada respuesta del agente, el frontend aplica una expresión regular sobre el texto de respuesta para detectar identificadores de deployment del patrón `dep-[a-f0-9]{7,8}`. Si se detecta uno asociado a un estado pendiente, se añade a la lista `session_state.pending_deployments`:
+Tras cada respuesta del agente, el frontend toma el identificador de la respuesta de la propia herramienta, no del texto del modelo: recorre el historial de la conversación hasta el último resultado de herramienta con estado `PENDING_APPROVAL` y añade su `id` a la lista `session_state.pending_deployments`. Como respaldo, busca en la respuesta identificadores de ocho caracteres hexadecimales, pero solo los añade si el backend confirma que existen (`GET /hitl/status/{id}`), de modo que un identificador inventado por el modelo nunca aparece en el panel. Al añadir una solicitud, el frontend consulta ese mismo endpoint para guardar el nombre del servicio y su estado actual:
 
 ```text
 RUTINA: Extracción de Identificadores (Frontend HITL)
 
-ENTRADA: texto_respuesta -> Respuesta generada por el Agente Cognitivo
-ESTADO: panel_pendientes -> Lista de IDs mostrados en la interfaz gráfica
+ENTRADA: historial       -> Mensajes de la conversación, incluidos los resultados de herramientas
+         texto_respuesta -> Respuesta generada por el agente
+ESTADO:  panel_pendientes -> Lista de IDs mostrados en la interfaz gráfica
 
 INICIO
-  // Buscar expresiones regulares de la forma "dep-XXXXXXX"
-  Variable id_detectado = ExpresionRegular("dep-[a-f0-9]{7,8}").buscarEn(texto_respuesta)
-  
-  SI id_detectado EXISTE Y texto_respuesta CONTIENE "PENDING" ENTONCES
-    AÑADIR id_detectado A panel_pendientes
+  PARA CADA mensaje EN historial, DEL ÚLTIMO AL PRIMERO HACER
+    SI mensaje ES resultado de herramienta Y su estado CONTIENE "PENDING" ENTONCES
+      AÑADIR mensaje.id A panel_pendientes (si no estaba)
+      TERMINAR
+    FIN SI
+  FIN PARA
+
+  SI panel_pendientes ESTÁ VACÍO ENTONCES
+    PARA CADA candidato EN ExpresionRegular("[a-f0-9]{8}").buscarTodos(texto_respuesta) HACER
+      SI GET /hitl/status/{candidato} DEVUELVE 200 ENTONCES
+        AÑADIR candidato A panel_pendientes
+        TERMINAR
+      FIN SI
+    FIN PARA
   FIN SI
 FIN
 ```
 
 **2. Panel de seguimiento persistente:**
 
-Mientras existan deployments pendientes en `session_state`, el panel " Mis Solicitudes Pendientes" se renderiza en la parte inferior del chat. Por cada solicitud, el investigador dispone de un botón **" Actualizar"** que realiza una llamada `GET /hitl/status/{id}` al backend y muestra el resultado en un badge de color semántico:
+Mientras existan solicitudes pendientes en `session_state`, el panel «Mis solicitudes pendientes» se muestra en la parte inferior del chat. Cada solicitud aparece desde el primer momento con el nombre del servicio, su identificador y su estado en un indicador de color semántico (Tabla 20). El botón **«🔄 Actualizar»** repite la llamada `GET /hitl/status/{id}` y refresca el indicador. Los textos del backend se escapan antes de insertarlos en el HTML del indicador:
 
 | Estado FSM | Color | Mensaje para el investigador |
 |---|---|---|
-| `PENDING_APPROVAL` | Amarillo | "Su solicitud está en cola, pendiente de revisión." |
-| `APPROVED` | Azul | "El técnico ha aprobado. Despliegue en curso." |
-| `DEPLOYED` | Verde | "Su servicio ha sido desplegado exitosamente." |
-| `REJECTED` | Rojo | "Solicitud rechazada. Contacte con el SIC." |
-| `FAILED` | Rojo | "Error técnico. El equipo SIC ha sido notificado." |
+| `PENDING_APPROVAL` | Amarillo | «Tu solicitud está en cola y la revisará un técnico del SIC.» |
+| `APPROVED` | Azul | «El técnico ha aprobado tu solicitud y el despliegue está en curso.» |
+| `DEPLOYED` | Verde | «Tu servicio ya está disponible.» |
+| `REJECTED` | Rojo | «El técnico ha rechazado la solicitud. Contacta con el SIC para conocer el motivo.» |
+| `FAILED` | Rojo | «El despliegue ha fallado. Contacta con el SIC indicando el identificador.» |
+| `DELETED` | Verde | «El técnico ha aprobado la baja y el servicio se ha retirado.» |
 <p align="center"><i><b>Tabla 20:</b> Mapeo de estados FSM a indicadores visuales del panel de notificaciones del investigador.</i></p>
 
 **3. Cierre automático del ciclo:**
 
-Cuando el estado devuelto es terminal (`DEPLOYED`, `REJECTED` o `FAILED`), el deployment se elimina de la lista de seguimiento y el agente inyecta automáticamente un mensaje de notificación en el historial del chat, informando al investigador del resultado final sin que este tenga que preguntar activamente.
+Cuando el estado devuelto es terminal (`DEPLOYED`, `REJECTED`, `FAILED` o `DELETED`), la solicitud sale de la lista de seguimiento y el frontend añade al chat un mensaje con el resultado final, que se muestra en ese mismo momento sin que el investigador tenga que preguntar.
 
-En la **Figura 19** se ilustra la experiencia de usuario del investigador en la aplicación conversacional (`chat_app.py`). Tras procesar la solicitud en lenguaje natural, el agente confirma el registro de la intención y le proporciona el identificador unívoco de seguimiento (`dep-7f3a2c1b`). Inmediatamente debajo del diálogo, el frontend activa el panel dinámico «Mis Solicitudes Pendientes», donde se expone el estado actual obtenido mediante `GET /hitl/status/{id}` con un indicador de color semántico («🟡 PENDING_APPROVAL») y un mensaje contextual en lenguaje natural que orienta al investigador sobre el proceso de revisión en curso.
+Dos detalles completan la interfaz. El botón **«🆕 Nueva conversación»** empieza un diálogo limpio, pero conserva las solicitudes del panel, porque siguen en curso. Y si falla la llamada al agente o al servidor de herramientas, el investigador ve un mensaje genérico; el detalle técnico de la excepción queda solo en el registro del servidor.
+
+En la **Figura 19** se ilustra la experiencia de usuario del investigador en la aplicación conversacional (`chat_app.py`). Tras procesar la solicitud en lenguaje natural, el agente confirma el registro y da al investigador el identificador de seguimiento que devolvió el backend (ocho caracteres hexadecimales). Debajo del diálogo, el panel «Mis solicitudes pendientes» muestra el nombre del servicio, el identificador y el estado obtenido mediante `GET /hitl/status/{id}`, con el indicador amarillo «⏳ Pendiente de aprobación» y un mensaje que orienta al investigador sobre la revisión en curso. La respuesta del agente es la que generó Granite 4.0 H-Tiny en esa ejecución, sin retoques; menciona el nombre interno de la herramienta de consulta, un detalle que el *prompt* no prohíbe y que no afecta a la seguridad.
 
 <div align="center">
-  <img src="img/chat_hitl_notification.png" alt="Captura de la interfaz conversacional del investigador con el panel de retorno HITL" width="80%" />
+  <img src="../img/chat_hitl_notification.png" alt="Captura de la interfaz conversacional del investigador con el panel de retorno HITL" width="80%" />
 </div>
 <p align="center"><i><b>Figura 19:</b> Captura de pantalla de la interfaz conversacional del investigador (Streamlit) evidenciando el panel de retorno asíncrono con el estado <code>PENDING_APPROVAL</code> y el botón de actualización manual.</i></p>
 

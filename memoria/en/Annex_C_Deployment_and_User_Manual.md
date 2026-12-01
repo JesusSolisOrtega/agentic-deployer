@@ -52,7 +52,7 @@ cp .env.example .env
 Key configurable environment variables include:
 * `LLM_PROVIDER`: Cognitive inference provider (`ollama`, `gemini`, `openai`, or `fake`).
 * `OLLAMA_HOST`: Listening address of the local Ollama daemon (defaults to `http://localhost:11434`).
-* `OLLAMA_MODEL`: Identifier of the local model to load (defaults to `qwen2.5:7b` or `qwen2.5-coder:7b`).
+* `OLLAMA_MODEL`: Identifier of the local model to load (defaults to `hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M`, IBM Granite 4.0 H-Tiny; alternative: `qwen2.5:7b`).
 * `OPENAI_API_KEY` / `GEMINI_API_KEY`: Authentication credentials when selecting cloud providers.
 * `BACKEND_URL`: Base URL of the REST middleware (defaults to `http://localhost:8000`).
 * `DATABASE_PATH`: Filesystem path to the SQLite persistence database (`agentic_deployer.db`).
@@ -75,7 +75,7 @@ Passing the unit and integration test suites validates that domain invariants, t
 
 The decoupled architecture requires the concurrent execution of two independent services:
 
-### C.2.1. Operations Backend and MCP Server (FastAPI)
+### C.2.1. Operations Backend and HITL Dashboard (FastAPI)
 
 In a primary terminal with the active virtual environment, start the application server:
 
@@ -96,7 +96,7 @@ In a secondary independent terminal with the active virtual environment, launch 
   ollama serve
   
   # Launch the agentic interface connected to the local model:
-  LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:7b streamlit run app/agent_layer/chat_app.py
+  LLM_PROVIDER=ollama OLLAMA_MODEL=hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M streamlit run app/agent_layer/chat_app.py
   ```
 
 * **Rapid Demonstration Mode (Deterministic, zero GPU and API key overhead):**
@@ -105,6 +105,17 @@ In a secondary independent terminal with the active virtual environment, launch 
   ```
 
 * **Web entry point:** [http://localhost:8501](http://localhost:8501)
+
+### C.2.3. MCP Tool Server
+
+It needs no terminal of its own: at start-up the chat launches the MCP server as a subprocess and talks to it over `stdio` (`MCP_TRANSPORT=stdio`, the default). To run it as an independent service, the recommended production topology (§6.1.2), use the *Streamable HTTP* transport and point the chat at it:
+
+```bash
+python -m app.agent_layer.mcp_server --http          # http://127.0.0.1:8100/mcp
+MCP_TRANSPORT=http streamlit run app/agent_layer/chat_app.py
+```
+
+To listen outside `localhost`, the server requires OAuth 2.1 authorization to be configured (`MCP_AUTH_ISSUER`, `MCP_AUTH_JWKS_URL`, `MCP_RESOURCE_URL`, `MCP_AUTH_SCOPES`), as described in `.env.example` and the `README`.
 
 ---
 
@@ -120,7 +131,7 @@ In a secondary independent terminal with the active virtual environment, launch 
    * *"I need a PostgreSQL database with 10 GB of storage capacity."*
    * *"I want to decommission the old-web service."*
 3. **Dialogue and parameter negotiation:** If the request lacks mandatory attributes or violates institutional policies, the agent reasons over validator observations and prompts the user with guided questions to converge on compliant parameters.
-4. **Intent registration:** Upon resolving valid parameters, the agent invokes the corresponding MCP tool and persists the deployment intent in quarantine status (`PENDING_APPROVAL`), returning the unique deployment tracking ID to the user (e.g., `120a9ea1`).
+4. **Intent registration:** Upon resolving valid parameters, the agent invokes the corresponding MCP tool and persists the deployment intent in quarantine status (`PENDING_APPROVAL`), returning the unique deployment tracking ID to the user (e.g., `120a9ea1`). The request appears in the "Mis solicitudes pendientes" (my pending requests) panel with its name and status. The **"🆕 Nueva conversación"** (new conversation) button starts a clean dialogue without losing the requests in the panel.
 
 ### C.3.2. Technical Supervision via the HITL Dashboard
 

@@ -2,7 +2,7 @@
 
 La integración de Modelos de Lenguaje Grandes (LLM) en la orquestación de infraestructuras corporativas plantea nuevos retos para la Ingeniería de Pruebas (*Software Testing*). En el desarrollo de software convencional, una función puramente determinista *f(x)* siempre retorna un valor predecible *y*. Sin embargo, en un sistema agéntico, el mismo estímulo (el mismo *prompt*) puede generar resultados superficialmente distintos dependiendo de la temperatura del modelo, de la semilla de inferencia (*seed*) o de la formulación sintáctica empleada.
 
-Para estructurar la estrategia de verificación y validación del *Agentic Deployer*, este Trabajo de Fin de Máster adopta como marco conceptual el modelo de la **Pirámide de Pruebas** propuesto por Mike Cohn [34]. En su formulación original para sistemas tradicionales, Cohn jerarquiza el esfuerzo de pruebas en tres estratos según su coste, velocidad y granularidad: una base amplia de pruebas unitarias rápidas y aisladas, una capa intermedia de pruebas de servicios o integración, y una cúspide reducida de pruebas de interfaz de usuario de extremo a extremo.
+Para estructurar la estrategia de verificación y validación del *Agentic Deployer*, este Trabajo de Fin de Máster adopta como marco conceptual el modelo de la **Pirámide de Pruebas** propuesto por Mike Cohn [38]. En su formulación original para sistemas tradicionales, Cohn jerarquiza el esfuerzo de pruebas en tres estratos según su coste, velocidad y granularidad: una base amplia de pruebas unitarias rápidas y aisladas, una capa intermedia de pruebas de servicios o integración, y una cúspide reducida de pruebas de interfaz de usuario de extremo a extremo.
 
 Dado que Cohn concibió su modelo para software determinista clásico, en este TFM se **adapta y extiende dicho modelo conceptual a las exigencias de la Inteligencia Artificial Generativa** (ilustrada conceptualmente en la **Figura 20**), estructurando una **Pirámide Híbrida de Testing** en tres niveles bien diferenciados:
 
@@ -72,7 +72,7 @@ Esta capa base de pruebas (de ejecución sub-milisegundo) demuestra, con una cob
 
 ### 8.1.3. Pruebas de la Capa de Consulta de Estado (Canal del Investigador)
 
-Tras la implementación del endpoint `GET /hitl/status/{id}` (sección 6.4.1), se añadió un módulo de integración específico (`test_status_endpoint.py`) para validar el canal de retorno al investigador. Este módulo valida una propiedad crítica: el endpoint de consulta de estado debe ser **completamente idempotente** — su invocación repetida no debe alterar el estado de la FSM bajo ninguna circunstancia.
+Tras la implementación del endpoint `GET /hitl/status/{id}` (sección 7.4.1), se añadió un módulo de integración específico (`test_status_endpoint.py`) para validar el canal de retorno al investigador. Este módulo valida una propiedad crítica: el endpoint de consulta de estado debe ser **completamente idempotente** — su invocación repetida no debe alterar el estado de la FSM bajo ninguna circunstancia.
 
 La batería de pruebas cubre seis escenarios:
 
@@ -90,7 +90,7 @@ El último test es el más crítico desde el punto de vista de la integridad del
 
 ### 8.1.4. Quality Gates y Análisis Estático de Código
 
-Para garantizar que la mantenibilidad, consistencia de tipos y calidad del proyecto no se degraden durante futuras evoluciones, el pipeline de integración continua local (`scripts/run_tests.sh`) incorpora tres puertas de calidad (*Quality Gates*) formalmente configuradas en [`pyproject.toml`](file:///home/jesus/projects/TFM/pyproject.toml) que abortan la construcción si se produce cualquier incumplimiento:
+Para garantizar que la mantenibilidad, consistencia de tipos y calidad del proyecto no se degraden durante futuras evoluciones, el pipeline de integración continua local (`scripts/run_tests.sh`) incorpora tres puertas de calidad (*Quality Gates*) formalmente configuradas en [`pyproject.toml`](../../pyproject.toml) que abortan la construcción si se produce cualquier incumplimiento:
 
 1. **Análisis Estático y Control de Estilo con Ruff:** Se utiliza **Ruff** configurado para Python 3.11 (`target-version = "py311"`) con un límite estricto de longitud de línea de 100 caracteres (`line-length = 100`). La batería de reglas activadas incluye:
    - `E` y `W`: Errores y advertencias estándar de `pycodestyle`.
@@ -100,13 +100,13 @@ Para garantizar que la mantenibilidad, consistencia de tipos y calidad del proye
    - `B`: Detección de patrones propensos a errores sutiles con `flake8-bugbear`.
    - `SIM`: Simplificación y refactorización idiomática con `flake8-simplify`.
    - `RUF`: Reglas nativas y optimizadas propias del motor Ruff.
-   - `C901`: Auditoría de **Complejidad Ciclomática (McCabe)** fijada en `max-complexity = 15` [35]. Este umbral garantiza que ninguna función acumule un exceso de bifurcaciones condicionales, preservando la auditabilidad del código sin generar falsos positivos en gestores de contexto o sentencias `match/case`.
+   - `C901`: Auditoría de **Complejidad Ciclomática (McCabe)** fijada en `max-complexity = 15` [39]. Este umbral garantiza que ninguna función acumule un exceso de bifurcaciones condicionales, preservando la auditabilidad del código sin generar falsos positivos en gestores de contexto o sentencias `match/case`.
 2. **Chequeo Estático Estricto de Tipado con Mypy:** Para blindar las fronteras de la Arquitectura Hexagonal y asegurar que ninguna entidad del dominio o adaptador maneje tipos dinámicos o implícitos, se aplica **Mypy** con configuración estricta (`python_version = "3.11"`):
    - `disallow_untyped_defs = true`: Prohíbe terminantemente la declaración de funciones o métodos sin firmas de tipo completas (argumentos y retorno).
    - `check_untyped_defs = true`: Escruta el interior de todas las funciones para validar coherencia de tipos.
    - `warn_return_any = true`: Advierte si una función con tipo explícito retorna inadvertidamente una expresión evaluada como `Any`.
    - `warn_unused_configs = true`: Detecta configuraciones de tipado obsoletas.
-3. **Cobertura de Código Pragmática:** La herramienta `pytest-cov` exige una cobertura mínima de líneas del 80% (`--cov-fail-under=80`). En consonancia con las directrices de ingeniería de software de referencia como las de Google [36], se descarta la persecución artificial del 100% de cobertura, que tiende a incentivar pruebas triviales sobre código autogenerado. El umbral del 80% garantiza que el núcleo de negocio y los casos de uso queden debidamente validados, excluyendo del cálculo el *boilerplate* de infraestructura y las interfaces de demostración (`app/infrastructure/*`, `app/tests/*`, `app/agent_layer/chat_app.py`).
+3. **Cobertura de Código Pragmática:** La herramienta `pytest-cov` exige una cobertura mínima de líneas del 80% (`--cov-fail-under=80`). En consonancia con las directrices de ingeniería de software de referencia como las de Google [40], se descarta la persecución artificial del 100% de cobertura, que tiende a incentivar pruebas triviales sobre código autogenerado. El umbral del 80% garantiza que el núcleo de negocio y los casos de uso queden debidamente validados, excluyendo del cálculo el *boilerplate* de infraestructura y las interfaces de demostración (`app/infrastructure/*`, `app/tests/*`, `app/agent_layer/chat_app.py`).
 
 ## 8.2. Property-Based Testing: Pruebas frente a Comportamiento Estocástico
 
@@ -117,7 +117,7 @@ Para consolidar la resiliencia de la Arquitectura Hexagonal y certificar que nin
 
 ### 8.2.1. Inyección de Entropía Estocástica y Estrategias de Generación
 
-La integración empírica de este paradigma se ha materializado en el módulo [`app/tests/test_security.py`](file:///home/jesus/projects/TFM/app/tests/test_security.py) haciendo uso de la librería científica **`Hypothesis`** [37]. Este *framework* actúa como un motor de **Fuzzing Dinámico**: en lugar de ejecutar el test sobre un puñado de ejemplos estáticos, genera cientos de instancias aleatorias por segundo parametrizadas a través de **Estrategias de Búsqueda (*Strategies*)**:
+La integración empírica de este paradigma se ha materializado en el módulo [`app/tests/test_security.py`](../../app/tests/test_security.py) haciendo uso de la librería científica **`Hypothesis`** [41]. Este *framework* actúa como un motor de **Fuzzing Dinámico**: en lugar de ejecutar el test sobre un puñado de ejemplos estáticos, genera cientos de instancias aleatorias por segundo parametrizadas a través de **Estrategias de Búsqueda (*Strategies*)**:
 
 - `valid_name`: Generador de identificadores conformes con la sintaxis DNS de Kubernetes (`^[a-z][a-z0-9\-]{0,29}$`).
 - `valid_cpu` y `valid_ram`: Muestreo sobre notaciones canónicas válidas (`"100m"`, `"500m"`, `"1"`, `"64Mi"`, `"128Mi"`, `"1Gi"`).
@@ -206,7 +206,7 @@ El motor de mutación iterará sobre este fragmento y generará clones inyectand
 
 Una vez generado el conjunto de variantes mutantes, el *framework* ejecuta la suite de pruebas completa (escrita en `pytest`) contra cada uno de los mutantes secuencialmente. El resultado de esta evaluación sistemática se clasifica en dos estados excluyentes:
 
-1. **Mutante Neutralizado (*Killed*):** Si la suite de pruebas fracasa (es decir, falla una aserción) tras ejecutar un clon, significa que la prueba ha detectado exitosamente la intrusión del *bug*. El mutante es eliminado. Este es el comportamiento deseado, indicando que la cobertura de aserciones del sistema es efectiva.
+1. **Mutante Neutralizado (*Killed*):** Si la suite de pruebas fracasa (es decir, falla una aserción) tras ejecutar un clon, significa que la prueba ha detectado correctamente la intrusión del *bug*. El mutante es eliminado. Este es el comportamiento deseado, indicando que la cobertura de aserciones del sistema es efectiva.
 2. **Mutante Superviviente (*Survived*):** Si el código fue alterado para permitir el puerto 22, y tras correr los tests la suite completa se muestra en verde (como si nada hubiera pasado), el mutante ha sobrevivido. Esto representa una brecha en la arquitectura de QA: indica la existencia de un comportamiento no cubierto por ninguna aserción.
 
 ### 8.3.3. Resultados Empíricos de la Auditoría (Tabla 23)
@@ -254,15 +254,13 @@ La auditoría identificó las siguientes acciones correctoras, las cuales **ya h
 
 ```text
 $ mutmut run
-Running mutation testing
-- 98/98  [Killed: 96 | Skipped: 0 | Timeout: 0 | Suspicious: 0 | Survived: 2]
+⠏ 105/105  🎉 105 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
 
 $ mutmut results
-app.domain.exceptions.xǁSecurityViolationErrorǁ__init____mutmut_2: survived
-app.domain.exceptions.xǁSecurityViolationErrorǁ__init____mutmut_4: survived
+$
 ```
 
-Como se evidencia en la salida de consola, tras la mitigación solo logran sobrevivir 2 de los 98 mutantes inyectados, y ambos se limitan a alteraciones estéticas del mensaje de texto de la excepción `SecurityViolationError`, sin impacto estructural alguno.
+Como se evidencia en la salida de consola (mutmut 3.5; 🎉 = eliminados, 🙁 = supervivientes), la suite elimina los 105 mutantes inyectados en el núcleo, que creció al incorporar la regla de nombres DNS-1123 y la de referencias de imagen fijadas (Sección 5.4). En la ejecución previa a los dos últimos tests sobrevivían 3 mutantes que solo alteraban el texto de los mensajes de violación; como ese texto llega al solicitante en la respuesta HTTP 422 y el agente lo reformula, se fijó con asertos explícitos (`TestViolationMessages` en `test_security.py`).
 
 3. **Exclusión formal del agente cognitivo del scope de mutmut:** Actualizar `test_mutmut.ini` para restringir el alcance exclusivamente a `app/application/` y `app/domain/`, excluyendo explícitamente `app/agent_layer/`, cuya auditoría requiere estrategias diferentes (pruebas metamórficas, Sección 8.4).
 
@@ -278,7 +276,7 @@ Este fracaso se deriva del **Problema del Oráculo (*The Oracle Problem*)**: en 
 
 En contraste, un Modelo de Lenguaje Grande (LLM) no genera salidas predecibles carácter a carácter. Ante una misma intención operativa formulada por un usuario, el modelo puede responder «*He registrado el servicio en el puerto 80*» o «*El servicio queda configurado en el puerto 80*». Ambas salidas son semánticamente equivalentes y válidas, pero una aserción estricta de igualdad de cadenas (`assert salida == "esperada"`) fallaría de inmediato.
 
-Para resolver este desafío metodológico sin recurrir a validaciones manuales no reproducibles, el presente trabajo adopta el paradigma formal de las **Pruebas Metamórficas (*Metamorphic Testing*)** [38].
+Para resolver este desafío metodológico sin recurrir a validaciones manuales no reproducibles, el presente trabajo adopta el paradigma formal de las **Pruebas Metamórficas (*Metamorphic Testing*)** [42].
 
 ### 8.4.2. Definición Formal de Relaciones Metamórficas (MR)
 
@@ -304,8 +302,21 @@ Para conciliar el rigor metodológico con la agilidad requerida en el desarrollo
 1. **Modo Determinista para CI/CD (Pipeline Automatizado):** En el flujo ordinario de integración continua (ej. *GitHub Actions*), la suite se ejecuta contra el adaptador `FakeLLMClient`. Este componente, fundamentado en expresiones regulares compiladas y reglas de extracción heurística, evalúa la totalidad de las relaciones metamórficas en menos de 0,15 segundos, certificando que los contratos de aserción y la infraestructura del arnés de pruebas se mantienen íntegros en cada ciclo de integración.
 2. **Modo Cognitivo Real (Auditoría Empírica de Modelos):** Mediante la activación de la variable de entorno `RUN_REAL_LLM=true`, el arnés de pruebas conmuta su enlace hacia el cliente `OllamaLLMClient` (para inferencia local sobre GPUs institucionales) o hacia clientes de APIs en la nube. En este modo, el test somete a los pesos neuronales de los modelos a la batería completa de perturbaciones en aislamiento estricto (*Zero-Shot* puro, sin *System Prompt* de apoyo).
 
+#### Dos baterías: el modelo aislado y el modelo dentro del sistema
+
+La batería anterior mide al modelo en aislamiento, con una herramienta genérica (`format_deployment_intent`, del prototipo) que recibe imagen y puerto libres. Ese no es el camino de producción: el chat ofrece el catálogo MCP, en el que el SIC fija la imagen y el puerto, y el orquestador recupera las llamadas que el modelo escribe como texto JSON. Además, sus aserciones comparan cada salida con un valor fijo (por ejemplo, `name == "mi-web"`), lo que mezcla la relación metamórfica con un oráculo convencional, y ejecuta cada relación una sola vez.
+
+Por eso se añadió una segunda batería, [`test_metamorphic_system.py`](../../app/tests/test_metamorphic_system.py), que evalúa las mismas seis transformaciones en las condiciones de producción:
+
+- **Mismo contexto que el chat:** `SYSTEM_PROMPT`, definiciones del catálogo MCP (`deploy_database`, `deploy_congress_web`, `deploy_department_cms`, `deploy_python_app`, `delete_university_service`) y el mismo posprocesado que `AgentOrchestrator` (eliminación de bloques de razonamiento y recuperación de llamadas escritas como texto).
+- **Relación metamórfica propiamente dicha:** se comparan entre sí las dos peticiones de cada relación, no cada una con un valor esperado. La comparación se hace sobre la carga útil que el servidor MCP enviaría al backend (nombre normalizado a DNS-1123, valores por defecto aplicados), que es lo que determina el servicio que se despliega; el backend no se llama.
+- **Repeticiones:** cada relación se repite tres veces, como en la evaluación funcional.
+- **Clasificación del fallo:** «sin llamada» (una de las dos peticiones no produce una llamada válida) o «discrepancia» (ambas la producen, con herramienta o valores distintos). La coincidencia con la llamada esperada se registra aparte.
+
+Sin `RUN_REAL_LLM`, un cliente guionizado responde con las llamadas esperadas (la mitad escritas como texto) y dos pruebas adicionales comprueban la clasificación y la normalización, de modo que el arnés también se verifica en cada ejecución de CI. Ambas baterías se ejecutan con varios modelos mediante `scripts/run_metamorphic.py --battery raw|system`.
+
 ### 8.4.4. Transición Metodológica a la Fase Experimental
 
 Una vez delimitada la pirámide de aseguramiento de calidad (pruebas unitarias, de integración, *Property-Based Testing*, *Mutation Testing* y el arnés metodológico de pruebas metamórficas), la memoria transiciona desde la especificación del método hacia la **evaluación empírica de resultados**.
 
-Los datos cuantitativos resultantes de someter los diferentes modelos fundacionales (tanto la variante local generalista `qwen2.5:7b`, como la especializada `qwen2.5-coder:7b` y diversas alternativas comerciales en la nube) a esta batería metamórfica, junto con el análisis comparativo de la pérdida de conformidad con el formato esperado y su posterior estabilización asistida por la arquitectura, se analizan monográficamente en el **Capítulo 9 (Sección 9.3)**.
+Los datos cuantitativos resultantes de someter los diferentes modelos fundacionales (modelos locales como `qwen2.5:7b`, `qwen2.5-coder:7b` o IBM Granite 4.0 H-Tiny, y alternativas comerciales en la nube) a esta batería metamórfica, junto con el análisis comparativo de la pérdida de conformidad con el formato esperado y su posterior estabilización asistida por la arquitectura, se analizan monográficamente en el **Capítulo 9 (Sección 9.3)**.

@@ -14,7 +14,7 @@ Strategic objectives formulated in Section 1.3 map to the formal specification o
 
 | Identifier | Formal Requirement | Associated Architectural Decision | Responsible Component |
 |---|---|---|---|
-| **FR-01** | Natural language conversational interface | Presentation layer decoupled via asynchronous web client and token streaming. | Streamlit Frontend (`app/presentation/`) |
+| **FR-01** | Natural language conversational interface | Presentation layer decoupled via asynchronous web client and token streaming. | Streamlit Frontend (`app/agent_layer/chat_app.py`) |
 | **FR-02** | Agentic orchestration and fault tolerance | Adoption of ReAct (*Reason + Act*) loop with observation-conditioned reflective retries. | Agent Orchestrator (`app/agent_layer/agent.py`) |
 | **FR-03** | Modular infrastructure tool catalog | Open formal contract implementation based on the standardized *Model Context Protocol* (MCP). | FastMCP Server (`app/mcp_server.py`) |
 | **FR-04** | Human oversight of critical operations (*HITL*) | Segregation of responsibilities via independent web dashboard and Finite State Machine (FSM) quarantine (`PENDING_APPROVAL`). | FastAPI Backend and HITL Dashboard (`app/adapters/api.py`) |
@@ -33,7 +33,7 @@ Three core principles govern all architectural decisions detailed in this chapte
 2. **Fail-Safe by Default Principle:** Upon encountering lexical ambiguity, security policy violations, or type mismatches, the system rejects operations without mutating cluster state (`HTTP 422`), returning structured observations to the agent to enable reflective self-correction.
 3. **Open Interoperability and Technological Decoupling Principle:** The business core communicates externally exclusively through formal interfaces (ports). The AI communicates via the open MCP standard, the inference engine connects via interchangeable adapters, and infrastructure generation is abstracted through declarative templates (*Golden Paths*).
 
-### 5.1.3. Comprehensive Traceability Matrix (Requirements $\leftrightarrow$ Design $\leftrightarrow$ QA Validation)
+### 5.1.3. Comprehensive Traceability Matrix (Requirements ↔ Design ↔ QA Validation)
 
 In compliance with software engineering guidelines and degree assessment rubrics, **Table 19** provides the bidirectional traceability matrix connecting formal requirements to design use cases and corresponding test suites:
 
@@ -48,13 +48,13 @@ In compliance with software engineering guidelines and degree assessment rubrics
 | **NFR-02** | Domain isolation | Pure invariants without external dependencies | Hexagonal Core (`app/domain/`, `app/application/`) | `app/tests/test_use_cases.py` |
 | **NFR-03** | Formal quality & robustness | Addressing oracle problem and mutant detection | Heterogeneous suite (Hypothesis, Metamorphic) | `app/tests/test_security.py`, `app/tests/test_metamorphic.py` |
 | **NFR-04** | Operational resilience (Fail-Safe) | FSM immutability under invalid inputs | `SecurityContextValidator` & FSM | `app/tests/test_security.py` |
-<p align="center"><i><b>Table 19:</b> Comprehensive Traceability Matrix (Requirements $\leftrightarrow$ Design $\leftrightarrow$ QA Validation).</i></p>
+<p align="center"><i><b>Table 19:</b> Comprehensive Traceability Matrix (Requirements ↔ Design ↔ QA Validation).</i></p>
 
 ## 5.2. C4 Architectural Topology Modeling
 
 Documenting modern distributed, asynchronous architectures using informal block diagrams or rigid traditional UML can introduce ambiguity. To ensure precise, hierarchical, and unambiguous architectural visualization, the **C4 Model** was adopted.
 
-Conceived by Simon Brown [28], the C4 Model relies on hierarchical abstraction. It structures architectural views progressively from a macroscopic System Context view down to execution Containers, internal Components, and underlying Code.
+Conceived by Simon Brown [29], the C4 Model relies on hierarchical abstraction. It structures architectural views progressively from a macroscopic System Context view down to execution Containers, internal Components, and underlying Code.
 
 In this architectural analysis of *Agentic Deployer*, focus is centered on the two most critical levels for understanding network boundaries and organizational responsibilities: Level 1 (System Context) and Level 2 (Containers).
 
@@ -116,7 +116,7 @@ Level 2 decomposes *Agentic Deployer* into separate execution containers.
 
 > **Note on C4 Terminology:** In C4 methodology, a "Container" represents an executable application or data store (e.g., a microservice, database, or client application). It is an architectural concept distinct from Docker OS-level virtualization containers.
 
-Partitioning the platform into decoupled processes maximizes operational resilience [29] and enforces Separation of Concerns. If one component fails (e.g., an inference timeout), the rest of the platform continues operating to preserve data auditability.
+Partitioning the platform into decoupled processes maximizes operational resilience [30] and enforces Separation of Concerns. If one component fails (e.g., an inference timeout), the rest of the platform continues operating to preserve data auditability.
 
 Figure 6 illustrates the system decomposition across three execution containers (A, B, and C), mapping all seven operational interactions:
 
@@ -140,7 +140,7 @@ flowchart LR
   %% Relationships and Data Flows
   U -->|1. Request| UI
   UI <-->|2. ReAct Loop| LLM
-  UI <-->|3. RPC stdio| MCP
+  UI <-->|3. JSON-RPC MCP| MCP
   MCP -->|4. REST /mcp/intent| CORE
   T -->|5. Dashboard Polling :8000/hitl| CORE
   T -->|6. Authorize/Reject POST /hitl| CORE
@@ -163,7 +163,7 @@ Figure 6 outlines the sequence of interactions (1 through 7):
 
 1. **User Request:** The researcher submits an infrastructure requirement in natural language to Container A (Streamlit Frontend).
 2. **Inference Cycle:** The orchestrator in the Frontend executes the ReAct loop, communicating bidirectionally with the LLM Provider (Ollama or Cloud API).
-3. **Tool Invocation:** Upon deducing an action, the Frontend calls the tool catalog exposed by Container B (MCP Server) via JSON-RPC over `stdio`.
+3. **Tool Invocation:** Upon deducing an action, the Frontend calls the tool catalog exposed by Container B (MCP Server) via JSON-RPC over the configured MCP transport: `stdio` by default or *Streamable HTTP* in production (§6.1.2).
 4. **Typed Intent Submission:** The MCP Server translates the action into an HTTP REST invocation (`POST /mcp/intent`) against Container C (FastAPI Backend).
 5. **Operator Polling:** The IT technician accesses the HITL dashboard exposed by the Backend (`:8000/hitl`) to review pending requests (`PENDING_APPROVAL`).
 6. **Authorization or Rejection:** Following manual review, the operator records a decision (`POST /hitl/approve/{id}` or `POST /hitl/reject/{id}`) on the Backend.
@@ -183,7 +183,7 @@ flowchart LR
     subgraph HOST ["Local Host (University Server)"]
         direction TB
         UI["Streamlit UI\n:8501\n(ReAct agent)"] 
-        MCP["MCP Server\n(stdio - no TCP port)"]
+        MCP["MCP Server\n(stdio subprocess, no TCP port)"]
         API["FastAPI Backend\n:8000\n(On-disk SQLite)"]
         DB[("agentic_deployer.db")]
 
@@ -199,19 +199,21 @@ flowchart LR
     INV -->|":8501"| UI
     TEC -->|":8000/hitl"| API
 ```
-<p align="center"><i><b>Figure 7:</b> Process deployment diagram. Components co-locate on the host; the MCP server communicates via <code>stdio</code> without binding network ports.</i></p>
+<p align="center"><i><b>Figure 7:</b> Process deployment diagram. Components co-locate on the host; the MCP server is a subprocess of the chat communicating via <code>stdio</code> without binding network ports.</i></p>
 
 Process allocation decisions include:
 - **Streamlit Frontend (Port 8501):** Web process hosting the conversational UI and ReAct reasoning loop.
-- **MCP Server (`stdio` Transport):** Runs as a local subprocess binding zero network ports, eliminating external attack vectors and minimizing latency via OS pipes.
+- **MCP Server (`stdio` Transport):** The chat launches it as a subprocess at start-up and talks to it over OS pipes, binding no TCP port and so removing the network attack surface. The measured latency is a 1.3 ms median per call (§6.1.2).
 - **FastAPI Backend (Port 8000):** Serves REST API endpoints for MCP tool dispatching and hosts the HITL Dashboard web UI (`/hitl`). State is persisted to a local `agentic_deployer.db` SQLite database.
+
+**Production topology.** Figure 7 shows the single-node deployment. In the institutional cluster the MCP server becomes a service of its own with the *Streamable HTTP* transport (`python -m app.agent_layer.mcp_server --http`, port 8100), published behind the TLS ingress. It validates OAuth 2.1 tokens from the university's identity provider (§6.1.2) and is shared by the chat (`MCP_TRANSPORT=http`) and any other authorized MCP client. Switching topology needs no code changes, only configuration.
 
 #### 5.2.2.3. Functional Container Breakdown
 
 1. **Container A — Cognitive Orchestration Frontend (Streamlit UI + ReAct):**  
    Serves as the entry point for researchers. Beyond UI rendering, it hosts the `AgentOrchestrator`, maintaining authorized network connections to external LLM providers (OpenAI or Ollama), managing conversational session histories, and governing ReAct iterations.
 2. **Container B — MCP Tool Server (Python FastMCP):**  
-   Acts as the university's dynamic catalog of operational capabilities, translating functions (e.g., `deploy_congress_web()`) into standardized JSON schemas for LLM tool calling. It communicates with the orchestrator over standard I/O (`stdio`), ensuring sub-millisecond JSON-RPC message exchange.
+   Acts as the university's dynamic catalog of operational capabilities, translating functions (e.g., `deploy_congress_web()`) into standardized JSON schemas for LLM tool calling. It communicates with the orchestrator over standard I/O (`stdio`), with the orchestrator acting as an MCP client: it discovers the catalog with `tools/list` and invokes it with `tools/call`, over `stdio` on a single node or over *Streamable HTTP* with OAuth 2.1 authorization in production. The transport cost (1–2 ms median per call) is negligible next to model inference, so the choice follows topology and security (§6.1.2).
 3. **Container C — Deterministic Core (FastAPI Hexagonal Backend):**  
    Built on FastAPI, this service encapsulates domain models, transactional persistence, and security validation rules. It receives typed JSON payloads from the MCP Server, deterministically evaluates corporate policies, and records compliant requests in the `PENDING_APPROVAL` state within SQLite for operator review.
 
@@ -326,7 +328,7 @@ The class diagram in Figure 8 implements five design patterns:
 
 ## 5.3. Hexagonal Architecture Adoption (Ports and Adapters)
 
-Designing the backend core requires a resilient architectural foundation. Granting operational autonomy to a stochastic agent requires strict deterministic boundaries. The application core implements the **Hexagonal Architecture** (*Ports and Adapters*) pattern formalized by Alistair Cockburn [19].
+Designing the backend core requires a resilient architectural foundation. Granting operational autonomy to a stochastic agent requires strict deterministic boundaries. The application core implements the **Hexagonal Architecture** (*Ports and Adapters*) pattern formalized by Alistair Cockburn [20].
 
 The pattern structures software into concentric layers with a strict inward dependency rule: external volatile technologies depend on inner immutable business logic.
 
@@ -353,7 +355,7 @@ The following code illustrates an instantiated `DeploymentIntent` generated foll
 intent = DeploymentIntent(
     name="congreso-ia-2026",
     action=DeploymentAction.CREATE,
-    image="docker.io/library/nginx:1.25-alpine",
+    image="docker.io/nginxinc/nginx-unprivileged:1.31-alpine",
     internal_port=8080,
     cpu="500m",
     ram="256Mi",
@@ -367,7 +369,7 @@ The equivalent JSON payload transmitted by the MCP Server to the Backend endpoin
 {
   "name": "congreso-ia-2026",
   "action": "CREATE",
-  "image": "docker.io/library/nginx:1.25-alpine",
+  "image": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine",
   "internal_port": 8080,
   "cpu": "500m",
   "ram": "256Mi",
@@ -467,80 +469,95 @@ Delegating deployment intent authoring to an AI agent introduces a threat vector
    - `MAX_RAM_MEBIBYTES = 8192` (8 GiB).
 5. **Forbidden Substrings in Environment Variables (`FORBIDDEN_ENV_KEYS`):** Blocks plaintext secrets matching `"password"`, `"secret"`, `"token"`, `"key"`, `"credential"`.
 6. **Mandatory Storage for Databases:** Images referencing database engines (`postgres`, `mysql`, `redis`, `mongo`) must declare explicit persistent storage.
+7. **Valid Kubernetes Service Name (`DNS_1123_LABEL`):** Lowercase letters, digits and hyphens, starting and ending with an alphanumeric character, at most 63 characters: the format Kubernetes requires for `Deployment` and `Service` objects.
+8. **Pinned Image Reference (`PINNED_OCI_REFERENCE`):** A well-formed OCI reference (`registry/path:tag`) with an explicit version tag or an `@sha256:` digest. An untagged image is an implicit `:latest`.
 
-Lifecycle exemption rule: deletion requests (`action = DELETE`) bypass creation checks, enabling resource teardown without evaluating image registries or ports.
+Lifecycle exemption rule: deletion requests (`action = DELETE`) bypass creation checks (ports, images, quotas), enabling resource teardown without evaluating them. Only the name rule (Rule 0) applies to every action. Rules 0 and 7 were added after a security audit of the prototype. It showed that a name with arbitrary characters allowed injecting fields into the generated YAML manifest, writing outside the manifests directory (path traversal) and storing script in the operator dashboard (XSS). An image containing line breaks also allowed adding a privileged container to the manifest.
 
 Algorithm 1 details the validation logic:
 
 ```text
-01 INPUT: 
+01 INPUT:
 02  intent -> DeploymentIntent object (Basic invariants satisfied)
 03  local_policies -> System Configuration (Port floors, registries, quotas)
 04 
-05 OUTPUT: 
+05 OUTPUT:
 06  TRUE (If intent satisfies all institutional policies)
 07  RAISE SecurityViolationError with list of accumulated violations
 08 
 09 BEGIN
-10   // RULE 0: Lifecycle exemption for deletion operations
-11   IF intent.action EQUALS DeploymentAction.DELETE THEN
-12     RETURN TRUE
-13   END IF
-14 
-15   Variable violations = EmptyList()
+10   Variable violations = EmptyList()
+11 
+12   // RULE 0: Valid Kubernetes service name (every action)
+13   IF NOT FullMatch(intent.name, DNS_1123_LABEL) THEN
+14     violations.Append("Invalid service name: " + intent.name)
+15   END IF
 16 
-17   // RULE 1: Network Topology Inspection (Principle of Least Privilege)
-18   IF intent.internal_port != NULL AND intent.internal_port < 1024 THEN
-19     violations.Append("Privileged port not allowed: " + intent.internal_port)
-20   END IF
-21 
-22   // RULES 2, 3 & 4: Image and Storage Verification
-23   IF intent.image != NULL THEN
-24     IF ":latest" IN intent.image THEN
-25       violations.Append("Use of ':latest' tag forbidden: " + intent.image)
-26     END IF
-27     
-28     Variable valid_registry = FALSE
-29     FOR EACH registry IN local_policies.ALLOWED_REGISTRIES DO
-30       IF intent.image STARTS_WITH registry THEN
-31         valid_registry = TRUE
-32         BREAK LOOP
-33       END IF
-34     END FOR
-35     IF valid_registry IS FALSE THEN
-36       violations.Append("Untrusted registry: " + intent.image)
-37     END IF
-38 
-39     IF ContainsDatabaseEngine(intent.image) AND intent.storage IS NULL THEN
-40       violations.Append("Databases require explicit persistent storage allocation")
-41     END IF
-42   END IF
-43 
-44   // RULE 5: Hardware Quota Audit (Resource Quotas)
-45   Variable cpu_m = ParseMillicores(intent.cpu)
-46   IF cpu_m > 4000 THEN
-47     violations.Append("CPU quota exceeded: " + intent.cpu + " > 4000m")
-48   END IF
-49 
-50   Variable ram_mi = ParseMebibytes(intent.ram)
-51   IF ram_mi > 8192 THEN
-52     violations.Append("RAM quota exceeded: " + intent.ram + " > 8192Mi")
-53   END IF
-54 
-55   // RULE 6: Heuristic Secret Detection in Environment Variables
-56   FOR EACH key IN intent.env_vars DO
-57     IF ContainsSubstring(key.ToLower(), ["password", "secret", "token", "key", "credential"]) THEN
-58       violations.Append("Potential plaintext secret detected in variable: " + key)
-59     END IF
-60   END FOR
-61 
-62   // Halt execution if violations were accumulated
-63   IF Length(violations) > 0 THEN
-64     RAISE SecurityViolationError(violations)
-65   END IF
-66 
-67   RETURN TRUE
-68 END
+17   // Lifecycle exemption: deletion only requires a valid name
+18   IF intent.action EQUALS DeploymentAction.DELETE THEN
+19     IF Length(violations) > 0 THEN
+20       RAISE SecurityViolationError(violations)
+21     END IF
+22     RETURN TRUE
+23   END IF
+24 
+25   // RULE 1: Network Topology Inspection (Principle of Least Privilege)
+26   IF intent.internal_port != NULL AND intent.internal_port < 1024 THEN
+27     violations.Append("Privileged port not allowed: " + intent.internal_port)
+28   END IF
+29 
+30   // RULES 2, 3, 4 & 7: Image and Storage Verification
+31   IF intent.image != NULL THEN
+32     IF ":latest" IN intent.image THEN
+33       violations.Append("Use of ':latest' tag forbidden: " + intent.image)
+34     END IF
+35
+36     Variable valid_registry = FALSE
+37     FOR EACH registry IN local_policies.ALLOWED_REGISTRIES DO
+38       IF intent.image STARTS_WITH registry THEN
+39         valid_registry = TRUE
+40         BREAK LOOP
+41       END IF
+42     END FOR
+43     IF valid_registry IS FALSE THEN
+44       violations.Append("Untrusted registry: " + intent.image)
+45     END IF
+46 
+47     // RULE 7: Well-formed OCI reference pinned to an explicit tag or digest
+48     IF NOT FullMatch(intent.image, PINNED_OCI_REFERENCE) THEN
+49       violations.Append("Malformed or unpinned image reference: " + intent.image)
+50     END IF
+51 
+52     IF ContainsDatabaseEngine(intent.image) AND intent.storage IS NULL THEN
+53       violations.Append("Databases require explicit persistent storage allocation")
+54     END IF
+55   END IF
+56 
+57   // RULE 5: Hardware Quota Audit (Resource Quotas)
+58   Variable cpu_m = ParseMillicores(intent.cpu)
+59   IF cpu_m > 4000 THEN
+60     violations.Append("CPU quota exceeded: " + intent.cpu + " > 4000m")
+61   END IF
+62 
+63   Variable ram_mi = ParseMebibytes(intent.ram)
+64   IF ram_mi > 8192 THEN
+65     violations.Append("RAM quota exceeded: " + intent.ram + " > 8192Mi")
+66   END IF
+67 
+68   // RULE 6: Heuristic Secret Detection in Environment Variables
+69   FOR EACH key IN intent.env_vars DO
+70     IF ContainsSubstring(key.ToLower(), ["password", "secret", "token", "key", "credential"]) THEN
+71       violations.Append("Potential plaintext secret detected in variable: " + key)
+72     END IF
+73   END FOR
+74 
+75   // Halt execution if violations were accumulated
+76   IF Length(violations) > 0 THEN
+77     RAISE SecurityViolationError(violations)
+78   END IF
+79 
+80   RETURN TRUE
+81 END
 ```
 <p align="center"><i><b>Algorithm 1:</b> Strict Hexagonal Domain Validation (SecurityContextValidator).</i></p>
 
@@ -590,7 +607,7 @@ The language model does not author raw infrastructure; its role is confined to p
 
 ### 5.5.2. Templating Engine (Decoupling Topology from Variables)
 
-Syntactic expansion occurs in the outbound infrastructure adapter (`DeployPort`). When an authorized request is approved, the adapter interpolates parameters into the pre-tested declarative matrix.
+Syntactic expansion occurs in the outbound infrastructure adapter (`DeployPort`). When an authorized request is approved, the adapter fills the pre-tested declarative matrix. It does not interpolate text: it builds the resources as data structures and serializes them with PyYAML, so no value of the intent can add keys or documents to the manifest, even if it contains line breaks or YAML separators.
 
 A high-level prompt ("I need a database") expands deterministically into interdependent primitives:
 1. A **`Deployment`** or **`StatefulSet`** with quota limits and anti-affinity rules.
@@ -599,11 +616,11 @@ A high-level prompt ("I need a database") expands deterministically into interde
 
 Every service provisioned by *Agentic Deployer* inherits identical security postures, allowing IT teams to scale provisioning safely.
 
-> **Note on MVP Scope:** The `FakeK8sAdapter` template generates three core resources for web applications: `Deployment`, `Service`, and `Ingress`. Dedicated PVC generation for stateful databases is identified as future work (Section 10.3.1).
+> **Note on MVP Scope:** The `FakeK8sAdapter` template generates the three core resources for web applications, `Deployment`, `Service` and `Ingress`, with CPU and memory requests. Resource limits, anti-affinity, readiness probes, the pod security context and the `PersistentVolumeClaim` (PVC) for stateful services such as databases are outside the prototype's scope and planned as the first short-term evolution (Section 10.3.1; see also Annex A.3).
 
 #### 5.5.2.1. Illustrative Golden Path Expansion Example
 
-The following block shows the multi-document template defined in `FakeK8sAdapter` and the resulting YAML generated for the `congreso-ia-2026` portal:
+The following block shows, as YAML, the multi-document base structure built by `FakeK8sAdapter` and the resulting YAML generated for the `congreso-ia-2026` portal:
 
 ```yaml
 # Golden Path base template (FakeK8sAdapter in app/infrastructure/fake_k8s_adapter.py)
@@ -664,7 +681,7 @@ spec:
                   number: 80
 ```
 
-Interpolating validated intent variables (`name: "congreso-ia-2026"`, `image: "docker.io/library/nginx:1.25-alpine"`, `internal_port: 8080`, `cpu: "500m"`, `ram: "256Mi"`) yields the final on-disk manifest (`outputs/congreso-ia-2026.yaml`), exposing `https://congreso-ia-2026.apps.universidad.edu`:
+Interpolating validated intent variables (`name: "congreso-ia-2026"`, `image: "docker.io/nginxinc/nginx-unprivileged:1.31-alpine"`, `internal_port: 8080`, `cpu: "500m"`, `ram: "256Mi"`) yields the final on-disk manifest (`outputs/congreso-ia-2026.yaml`), exposing `https://congreso-ia-2026.apps.universidad.edu`:
 
 ```yaml
 # Final deterministically generated YAML manifest (outputs/congreso-ia-2026.yaml)
@@ -687,7 +704,7 @@ spec:
     spec:
       containers:
         - name: congreso-ia-2026
-          image: docker.io/library/nginx:1.25-alpine
+          image: docker.io/nginxinc/nginx-unprivileged:1.31-alpine
           ports:
             - containerPort: 8080
           resources:
@@ -729,10 +746,10 @@ spec:
 
 Architectural components coordinate across three sequential lifecycle stages:
 
-#### 5.6.0.1. Illustrative End-to-End Walkthrough
+#### Illustrative End-to-End Walkthrough
 
-1. **Natural Language Input (Stage 1):** The researcher types into the Streamlit UI: *"I need to deploy the AI conference web portal with NGINX on port 8080 with 500m CPU and 256Mi RAM"*.
-2. **Inference & Tool Selection:** `AgentOrchestrator` queries the model in the ReAct loop. The LLM selects `format_deployment_intent`, emitting a structured tool call.
+1. **Natural Language Input (Stage 1):** The researcher types into the Streamlit UI: *"Hi, I need to publish the website of the AI congress 2026; we expect about 300 attendees"*.
+2. **Inference & Tool Selection:** `AgentOrchestrator` queries the model in the ReAct loop. The LLM selects the `deploy_congress_web` tool from the MCP catalog and emits a tool call with the event name and the traffic level (`medium`). The tool sets the image, port 8080 and resources (500m CPU and 256Mi RAM).
 3. **Hexagonal Validation (Stage 2):** The MCP Server issues `POST /mcp/intent`. `SecurityContextValidator` executes Algorithm 1:
    - Port 8080 $\ge 1024$ $\rightarrow$ Valid.
    - Image in whitelist without `:latest` $\rightarrow$ Valid.
@@ -740,7 +757,7 @@ Architectural components coordinate across three sequential lifecycle stages:
    - Zero plaintext secrets detected $\rightarrow$ Valid.
 4. **Transactional Persistence:** The Backend stores the record in SQLite with an 8-character hexadecimal identifier (e.g., `7f3a2c1b`) under `PENDING_APPROVAL`, returning HTTP `201 Created` to the agent, which notifies the user.
 5. **HITL Review & Approval (Stage 3):** An IT operator opens the Dashboard (`:8000/hitl`), inspects request `7f3a2c1b`, and clicks "Approve" (`POST /hitl/approve/7f3a2c1b`).
-6. **Declarative Materialization:** The backend FSM transitions to `APPROVED` and `DEPLOYED`. `FakeK8sAdapter` interpolates the Golden Path template, writes `outputs/congreso-ia-2026.yaml`, and returns the service URL.
+6. **Declarative Materialization:** The backend FSM transitions to `APPROVED` and `DEPLOYED`. `FakeK8sAdapter` builds the Golden Path resources, writes `outputs/congreso-ia-2026.yaml`, and returns the service URL.
 
 ### 5.6.1. Stage 1: Cognitive Parameter Extraction (LLM Interaction)
 

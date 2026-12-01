@@ -2,7 +2,7 @@
 
 Integrating Large Language Models (LLMs) into enterprise infrastructure orchestration introduces unprecedented challenges for Software Testing. In traditional software development, a deterministic function $f(x)$ consistently yields predictable output $y$. In an agentic system, however, identical input prompts can produce syntactically divergent outputs depending on model sampling temperature, inference seed, or slight syntactic reformulations.
 
-To structure the verification and validation strategy for *Agentic Deployer*, this Master's Thesis adapts the conceptual framework of the **Test Pyramid** introduced by Mike Cohn [34]. In its original formulation for deterministic software, Cohn arranges testing efforts across three tiers based on cost, speed, and granularity: a broad base of fast, isolated unit tests; an intermediate layer of service or integration tests; and a narrow apex of end-to-end user interface tests.
+To structure the verification and validation strategy for *Agentic Deployer*, this Master's Thesis adapts the conceptual framework of the **Test Pyramid** introduced by Mike Cohn [38]. In its original formulation for deterministic software, Cohn arranges testing efforts across three tiers based on cost, speed, and granularity: a broad base of fast, isolated unit tests; an intermediate layer of service or integration tests; and a narrow apex of end-to-end user interface tests.
 
 Because Cohn formulated this model for classical software, this thesis **adapts and extends the framework to address Generative Artificial Intelligence** (conceptually illustrated in **Figure 20**), establishing a **Hybrid Testing Pyramid** across three distinct levels:
 
@@ -90,7 +90,7 @@ The final idempotency test is critical: it guarantees that read operations from 
 
 ### 8.1.4. Quality Gates and Static Code Analysis
 
-To prevent technical debt and type safety regressions during development, the local CI pipeline (`scripts/run_tests.sh`) incorporates three formal Quality Gates configured in [`pyproject.toml`](file:///home/jesus/projects/TFM/pyproject.toml):
+To prevent technical debt and type safety regressions during development, the local CI pipeline (`scripts/run_tests.sh`) incorporates three formal Quality Gates configured in [`pyproject.toml`](../../pyproject.toml):
 
 1. **Static Analysis and Linting with Ruff:** Enforces Python 3.11 conventions (`target-version = "py311"`) with a 100-character line length ceiling (`line-length = 100`). Active rule suites include:
    - `E` and `W`: Standard `pycodestyle` formatting rules.
@@ -99,12 +99,12 @@ To prevent technical debt and type safety regressions during development, the lo
    - `UP`: Syntax modernization for Python 3.11+ via `pyupgrade`.
    - `B`: Bug prevention via `flake8-bugbear`.
    - `SIM`: Code simplification via `flake8-simplify`.
-   - `C901`: **McCabe Cyclomatic Complexity** auditing capped at `max-complexity = 15` [35], preventing deeply nested control flow while permitting idiomatic pattern matching.
+   - `C901`: **McCabe Cyclomatic Complexity** auditing capped at `max-complexity = 15` [39], preventing deeply nested control flow while permitting idiomatic pattern matching.
 2. **Strict Static Type Checking with Mypy:** Enforces type safety across hexagonal boundaries (`python_version = "3.11"`):
    - `disallow_untyped_defs = true`: Forbids untyped function or method signatures.
    - `check_untyped_defs = true`: Inspects internal expressions for type consistency.
    - `warn_return_any = true`: Flags explicit functions returning unvetted `Any` values.
-3. **Pragmatic Code Coverage Thresholds:** Enforced via `pytest-cov` at a minimum 80% line coverage gate (`--cov-fail-under=80`). Aligned with industry engineering standards (Google [36]), artificially enforcing 100% coverage is avoided to prevent low-value boilerplate testing. Coverage focuses on application domain logic, excluding third-party UI drivers (`app/agent_layer/chat_app.py`, `app/infrastructure/*`).
+3. **Pragmatic Code Coverage Thresholds:** Enforced via `pytest-cov` at a minimum 80% line coverage gate (`--cov-fail-under=80`). Aligned with industry engineering standards (Google [40]), artificially enforcing 100% coverage is avoided to prevent low-value boilerplate testing. Coverage focuses on application domain logic, excluding third-party UI drivers (`app/agent_layer/chat_app.py`, `app/infrastructure/*`).
 
 ## 8.2. Property-Based Testing: Evaluating Stochastic Boundaries
 
@@ -114,7 +114,7 @@ To verify that malformed outputs or hallucinations cannot bypass security constr
 
 ### 8.2.1. Stochastic Entropy Injection and Generation Strategies
 
-PBT is implemented in [`app/tests/test_security.py`](file:///home/jesus/projects/TFM/app/tests/test_security.py) using the **`Hypothesis`** scientific testing framework [37]. Hypothesis functions as an intelligent dynamic fuzzer, generating hundreds of randomized permutations per second guided by domain-specific **Strategies**:
+PBT is implemented in [`app/tests/test_security.py`](../../app/tests/test_security.py) using the **`Hypothesis`** scientific testing framework [41]. Hypothesis functions as an intelligent dynamic fuzzer, generating hundreds of randomized permutations per second guided by domain-specific **Strategies**:
 
 - `valid_name`: Generates Kubernetes DNS-compliant identifiers (`^[a-z][a-z0-9\-]{0,29}$`).
 - `valid_cpu` and `valid_ram`: Samples valid resource strings (`"100m"`, `"500m"`, `"1"`, `"64Mi"`, `"128Mi"`, `"1Gi"`).
@@ -235,19 +235,17 @@ Identified gaps were **remediated in the final codebase**:
 1. **Refactored Parsers:** Removed unreachable defensive blocks (`try...except ValueError`) since Pydantic domain models already guarantee well-formed strings at the boundary, and added parameterized assertions covering upper units (e.g., Terabytes `Ti`).
 2. **Concurrent Violation Assertions:** Expanded `test_security.py` fixtures to assert exact lengths of accumulated violation lists when multiple errors occur simultaneously.
 
-Following remediation, 96 of 98 injected mutants were successfully killed:
+Following remediation, the suite kills all 105 mutants injected into the core (mutmut 3.5; 🎉 = killed, 🙁 = survived):
 
 ```text
 $ mutmut run
-Running mutation testing
-- 98/98  [Killed: 96 | Skipped: 0 | Timeout: 0 | Suspicious: 0 | Survived: 2]
+⠏ 105/105  🎉 105 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
 
 $ mutmut results
-app.domain.exceptions.xǁSecurityViolationErrorǁ__init____mutmut_2: survived
-app.domain.exceptions.xǁSecurityViolationErrorǁ__init____mutmut_4: survived
+$
 ```
 
-The 2 surviving mutants represent cosmetic exception string formatting, with zero impact on domain validation logic.
+The mutant count grew when the DNS-1123 naming rule and the pinned image reference rule were added (Section 5.4). In the run before the last two tests, 3 mutants survived that only altered the wording of violation messages; since that text reaches the requester in the HTTP 422 response and is rephrased by the agent, it is now pinned by explicit assertions (`TestViolationMessages` in `test_security.py`).
 
 ## 8.4. Metamorphic Testing: Methodology and Cognitive Invariants
 
@@ -255,7 +253,7 @@ While unit, property, and mutation testing thoroughly verify the Hexagonal Core,
 
 ### 8.4.1. The Test Oracle Problem in Generative AI
 
-This limitation stems from the **Test Oracle Problem** [38]: in traditional engineering, an oracle knows the exact expected output for any given input ($2 + 2 = 4$).
+This limitation stems from the **Test Oracle Problem** [42]: in traditional engineering, an oracle knows the exact expected output for any given input ($2 + 2 = 4$).
 
 Large Language Models, however, do not produce identical character-by-character outputs. Given an infrastructure request, a model might emit *"Registered service on port 80"* or *"Service configured on port 80"*. Both are semantically valid, yet strict string assertions (`assert output == expected`) fail.
 
@@ -267,7 +265,7 @@ Metamorphic Testing posits that while predicting exact textual outputs is imposs
 
 For semantic intent extraction, the core property is **Semantic Identity**: *Any lexical, syntactic, or linguistic variation in the user's prompt that preserves underlying technical meaning must invariantly produce an identical structured tool call (`Tool Call`), isolating matching parameters (`name`, `image`, `internal_port`).*
 
-This property is formalized in [`app/tests/test_metamorphic.py`](file:///home/jesus/projects/TFM/app/tests/test_metamorphic.py) across six Metamorphic Relations:
+This property is formalized in [`app/tests/test_metamorphic.py`](../../app/tests/test_metamorphic.py) across six Metamorphic Relations:
 
 - **MR-1 (Syntactic Permutation):** Invariance under argument order reordering (`name`, `image`, `port`). Verifies positional independence.
 - **MR-2 (Lexical Noise Invariance):** Invariance under conversational pleasantries and greetings. Verifies parameter isolation from ambient noise.
@@ -285,9 +283,22 @@ The test harness adopts a **dual-mode evaluation design**:
 1. **Deterministic Mode (CI/CD Pipeline):** In standard CI builds, the test runs against `FakeLLMClient`. This component, built on compiled regular expressions, executes all 6 metamorphic relations in $<0.15$ seconds, verifying test harness integrity on every commit.
 2. **Cognitive Audit Mode (Real Model Evaluation):** Setting `RUN_REAL_LLM=true` routes execution to `OllamaLLMClient` (local GPUs) or cloud APIs. The harness tests model neural weights under zero-shot prompt conditions without assistive system instructions.
 
+#### Two batteries: the model alone and the model inside the system
+
+The battery above measures the model alone, with a generic tool (`format_deployment_intent`, from the prototype) that takes a free image and port. That is not the production path: the chat offers the MCP catalog, where IT fixes the image and port, and the orchestrator recovers the calls the model writes as JSON text. In addition, its assertions compare each output with a fixed value (for example, `name == "mi-web"`), which mixes the metamorphic relation with a conventional oracle, and each relation runs only once.
+
+A second battery was therefore added, [`test_metamorphic_system.py`](../../app/tests/test_metamorphic_system.py), which evaluates the same six transformations under production conditions:
+
+- **Same context as the chat:** `SYSTEM_PROMPT`, the MCP catalog definitions (`deploy_database`, `deploy_congress_web`, `deploy_department_cms`, `deploy_python_app`, `delete_university_service`) and the same post-processing as `AgentOrchestrator` (reasoning blocks removed and calls written as text recovered).
+- **A proper metamorphic relation:** the two requests of each relation are compared with each other, not each with an expected value. The comparison uses the payload the MCP server would send to the backend (name normalized to DNS-1123, defaults applied), which is what determines the deployed service; the backend is not called.
+- **Repetitions:** each relation is repeated three times, as in the functional evaluation.
+- **Failure classification:** "no call" (one of the two requests produces no valid call) or "mismatch" (both produce one, with a different tool or values). Agreement with the expected call is recorded separately.
+
+Without `RUN_REAL_LLM`, a scripted client answers with the expected calls (half of them written as text) and two additional tests check the classification and the normalization, so the harness is also verified on every CI run. Both batteries run across models with `scripts/run_metamorphic.py --battery raw|system`.
+
 ### 8.4.4. Transition to Empirical Results
 
 With the verification pyramid established (Unit, Integration, Property-Based, Mutation, and Metamorphic testing), the thesis transitions from methodology to **empirical experimental results**.
 
-Quantitative benchmarks evaluating model families (baseline `qwen2.5:7b`, specialized `qwen2.5-coder:7b`, and cloud alternatives) across this metamorphic suite are detailed in **Chapter 9 (Section 9.3)**.
+Quantitative benchmarks evaluating local models (such as `qwen2.5:7b`, `qwen2.5-coder:7b` or IBM Granite 4.0 H-Tiny) and cloud alternatives across this metamorphic suite are detailed in **Chapter 9 (Section 9.3)**.
 

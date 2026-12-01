@@ -181,11 +181,11 @@ During development iterations (Sprints 1 to 5), ongoing research and empirical f
    * *Decision:* Red Hat OpenShift and OKD build upon the standard Kubernetes orchestration core. Rather than coupling middleware to proprietary OpenShift APIs (`DeploymentConfig`, `Route`), the platform standardizes artifact generation on universal declarative Kubernetes primitives (`Deployment`, `Service`, `Ingress`, `SecurityContext`).
    * *Justification:* This choice ensures native compatibility on OpenShift/OKD clusters (which execute standard manifests seamlessly) while eliminating vendor lock-in, enabling deployment across any Cloud Native distribution (K3s, EKS, GKE, or bare-metal).
 2. **Provisioning Abstraction (From OpenTofu to Native Declarative Golden Paths):**
-   * *Decision:* Early proposals envisioned the agent synthesizing raw OpenTofu scripts [10] (IaC in HCL syntax). Contemporary literature on LLM code generation (Siddiq & Santos [11]; Tarasova et al. [12]) demonstrated that unconstrained HCL synthesis introduces severe hallucination risks, networking misconfigurations, and state drift.
+   * *Decision:* Early proposals envisioned the agent synthesizing raw OpenTofu scripts [10] (IaC in HCL syntax). Contemporary literature on LLM code generation (Anjum [11]; Tarasova et al. [12]) demonstrated that unconstrained HCL synthesis introduces severe hallucination risks, networking misconfigurations, and state drift.
    * *Justification:* In alignment with Platform Engineering best practices (Spotify, Gartner [7, 8]), the system adopted **Golden Paths**. The AI does not author raw infrastructure; it infers high-level parameters from natural language prompts, delegating manifest instantiation to pre-validated, strongly typed templates in the hexagonal core, guaranteeing compliance.
 3. **Governance Model: Integrating Human-in-the-Loop (HITL) Controls and FSM:**
    * *Decision:* Implemented an immutable Finite State Machine (FSM) and an asynchronous operations dashboard for IT personnel.
-   * *Justification:* To satisfy enterprise security mandates and neutralize prompt injection vulnerabilities [27], no action proposed by the AI can mutate cluster state without prior explicit authorization from an authorized human operator.
+   * *Justification:* To satisfy enterprise security mandates and neutralize prompt injection vulnerabilities [28], no action proposed by the AI can mutate cluster state without prior explicit authorization from an authorized human operator.
 
 Table 5 provides the formal traceability matrix comparing the initial proposal against the final implemented platform:
 
@@ -193,7 +193,7 @@ Table 5 provides the formal traceability matrix comparing the initial proposal a
 |---|---|---|---|
 | **Core Paradigm** | Internal Developer Platform (IDP) | Internal Developer Platform (IDP) | **100% Maintained.** Self-service abstraction reducing cognitive load. |
 | **Architecture** | Hexagonal Architecture (*Ports & Adapters*) | Hexagonal Architecture (*Ports & Adapters*) | **100% Maintained.** Business logic strictly isolated from external dependencies. |
-| **AI Protocol** | Model Context Protocol (MCP) | Model Context Protocol (MCP) | **100% Maintained.** Official FastMCP SDK with stdio and SSE transports. |
+| **AI Protocol** | Model Context Protocol (MCP) | Model Context Protocol (MCP) | **100% Maintained.** Official MCP SDK with stdio and Streamable HTTP transports. |
 | **Compute Target** | OpenShift / OKD | Kubernetes Core / OpenShift / OKD | Standardized on universal K8s APIs, ensuring compatibility without vendor lock-in. |
 | **Provisioning** | IaC via OpenTofu [10] / Terraform | Declarative Native Golden Paths (YAML) | Eliminates HCL code hallucinations [11, 12]; enforces deterministic templates. |
 | **Governance** | Unmediated Agent Execution | Human-in-the-Loop Supervision (FSM) | Enforces enterprise security against hallucinations and Prompt Injection attacks. |
@@ -288,16 +288,16 @@ This section addresses the strategic question: **What is the capital expenditure
 
 **Option 1 — Self-Hosted Ollama (Open-Source Models, Recommended for Public Institutions)**
 
-Local models eliminate recurring per-token fees in exchange for a one-time hardware investment. Based on empirical findings (Chapter 10), three corporate adoption tiers are established:
+Local models eliminate recurring per-token fees in exchange for a one-time hardware investment. Based on the empirical findings (Chapter 9), three corporate adoption tiers are established:
 
 | Tier (Use Case) | Recommended Model | VRAM | Hardware Investment (One-off GPU) | API Cost | Privacy |
 |---|---|---|---|---|---|
-| **Basic** (MVP / Testing) | `qwen2.5-coder:7b` | 8 GB | ~400 € (e.g., RTX 4060) | **0 €/year** | Total (Zero Data Retention) |
+| **Basic** (MVP / Testing) | `granite-4.0-h-tiny` (Q4_K_M) | 6–8 GB | ~400 € (e.g., RTX 4060) | **0 €/year** | Total (Zero Data Retention) |
 | **Intermediate** (Balanced) | `qwen2.5-coder:14b` / `mistral-nemo:12b` | 16 GB | ~500 € (e.g., RTX 4060 Ti 16GB) | **0 €/year** | Total |
 | **Enterprise** (Optimal Corporate) | `Qwen3-Coder-30B-A3B-Instruct` (MoE) | 24–48 GB | ~1,800 € – 5,000 € (RTX 3090/4090 or dual) | **0 €/year** | Total |
 <p align="center"><i><b>Table 12:</b> Annual LLM Engine Operating Costs (Local vs Cloud) across adoption tiers.</i></p>
 
-> **Technical Note on Scaling:** While early design assumptions posited that enterprise adoption would require 14B or 30B models to overcome reasoning limitations, empirical benchmarks with **`qwen2.5-coder:7b`** demonstrate high reliability even on basic 8 GB VRAM hardware (~400 €). Consequently, scaling to Intermediate or Enterprise tiers is primarily reserved for large institutions (Profile C) supporting high concurrency workloads.
+> **Technical Note on Scaling:** While early design assumptions posited that enterprise adoption would require 14B or 30B models to overcome reasoning limitations, the functional evaluation of Chapter 9 shows that the system runs reliably at the entry tier: **IBM Granite 4.0 H-Tiny** (Basic tier; 4.2 GB quantized, Apache 2.0 license) solved 24 of 24 conversations with a 1.4–1.6 s median on a 6 GB laptop GPU, and `qwen2.5:7b` solved 23 of 24. The Intermediate and Enterprise models are a sizing recommendation and were not evaluated in this work. Consequently, scaling to Intermediate or Enterprise tiers is primarily reserved for large institutions (Profile C) supporting high concurrency workloads.
 
 **Option 2 — Commercial Cloud APIs**
 
@@ -346,7 +346,7 @@ Operational value is quantified based on workload execution time reductions docu
 
 > **Note on Active Effort vs. Elapsed SLA:** The ~25 minutes saved refers strictly to **technician active engineering time** (analyzing, clarifying, and re-validating specifications), not total elapsed ticket resolution duration (which spans ~24 business hours due to asynchronous email round-trips). Savings derive from subtracting interactive agent dialogue (~5 min, Table 35) from standard manual triage effort (~30 min).
 
-**Three-Year ROI — Profile B with Self-Hosted Ollama (Basic Coder 7B Tier):**
+**Three-Year ROI — Profile B with Self-Hosted Ollama (Basic Tier, Granite 4.0 H-Tiny):**
 
 | Concept | Year 0 | Year 1 | Year 2 | Year 3 |
 |---|---|---|---|---|
