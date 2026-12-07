@@ -3,6 +3,11 @@
 <p align="center">
   <b>English Version</b> | <b><a href="README.es.md">Versión en Español</a></b>
 </p>
+<p align="center">
+  <a href="https://github.com/JesusSolisOrtega/agentic-deployer/actions/workflows/ci.yml"><img src="https://github.com/JesusSolisOrtega/agentic-deployer/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/python-3.12-blue" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-green" alt="AGPL-3.0" />
+</p>
 
 **Master's Thesis (TFM)**  
 *Master's Degree in Software Engineering: Cloud, Data and IT Management*  
@@ -35,30 +40,39 @@ agentic-deployer/
 │   │   ├── main.py           # FastAPI REST server, CORS middleware, and HITL event dispatcher
 │   │   └── repository.py     # SQLite persistence adapter (agentic_deployer.db)
 │   ├── agent_layer/          # Cognitive Layer and Agent Orchestration
-│   │   ├── agent.py          # ReAct engine with multi-provider support (Ollama, Gemini, OpenAI)
+│   │   ├── agent.py          # ReAct engine with multi-provider support (Ollama, OpenAI, Gemini, Groq, Mistral, Cohere)
 │   │   ├── chat_app.py       # Conversational interface for researchers (Streamlit)
-│   │   ├── mcp_server.py     # Stdio MCP server exposing an infrastructure tool catalog
+│   │   ├── grounding.py      # Warns when a reply claims a registration no tool performed
+│   │   ├── mcp_auth.py       # OAuth 2.1 resource server: JWT validation for MCP over HTTP
+│   │   ├── mcp_catalog.py    # Translation of MCP tools and results to function calling
+│   │   ├── mcp_client.py     # MCP client of the chat (stdio, Streamable HTTP or in process)
+│   │   ├── mcp_server.py     # MCP server with the infrastructure tool catalog (stdio / HTTP)
 │   │   └── tools.py          # Agent tool definitions and SDK adaptation
 │   ├── frontend/             # Web dashboard for the HITL Infrastructure Operator (HTML5/CSS3/JS)
-│   │   ├── index.html        # Operational view of pending requests and audit trail
-│   │   ├── styles.css        # Responsive stylesheet with adapted tables
-│   │   └── app.js            # REST API client logic and state transitions
+│   │   └── index.html        # Single-file SPA (HTML/CSS/JS): pending requests, approval actions and audit trail
 │   └── tests/                # Automated test suite (unit, integration, PBT, mutation)
 ├── demos/                    # Empirical test evidence and real execution transcripts
-│   ├── session_logs/         # JSON traces of real sessions with Ollama (Chapter 8 of the thesis)
+│   ├── session_logs/         # Case studies of Chapter 9 recorded with the real agent (JSON)
+│   ├── evaluation/           # Multi-model functional evaluation runs
 │   └── README.md             # Documentation of demonstration scenarios
 ├── memoria/                  # Comprehensive academic documentation and official technical thesis
 │   ├── en/                   # Master's thesis chapters and annexes in English
 │   ├── es/                   # Master's thesis chapters and annexes in Spanish
-│   └── TFM_JesusSolisOrtega_ES.pdf # Final consolidated thesis in Spanish (with official vector cover)
+│   ├── TFM_JesusSolisOrtega_ES.pdf # Final consolidated thesis in Spanish (with official vector cover)
+│   └── TFM_JesusSolisOrtega_EN.pdf # Final consolidated thesis in English
 ├── scripts/                  # Development, quality assurance, and reproducibility scripts
 │   ├── install.sh            # Automated virtual environment initialization and dependencies
 │   ├── run_tests.sh          # Full quality assurance (QA) pipeline
 │   ├── run_tests_only.sh     # Rapid execution of the Pytest test suite
 │   ├── clean.sh              # Cleanup of caches, mutants, and runtime artifacts
 │   ├── locustfile.py         # Stress testing and API latency evaluation
-│   ├── compare_models.py     # Multi-model comparative benchmark
-│   └── generate_demos.py     # Automated empirical session evidence generation
+│   ├── run_evaluation.sh     # One-command functional evaluation of the agent (all models)
+│   ├── evaluation_models.tsv # Model matrix evaluated by run_evaluation.sh
+│   ├── evaluate_agent.py     # Evaluation of one model: 8 conversations scored against the backend
+│   ├── compare_models.py     # Multi-model comparative benchmark (earlier, single-turn)
+│   ├── run_metamorphic.py    # Metamorphic battery against several real models
+│   ├── benchmark_mcp_transport.py # Cost per call of each MCP transport
+│   └── generate_demos.py     # Case studies of Chapter 9 with the real agent and HITL approval
 ├── requirements.txt          # Fixed production and testing dependencies
 ├── pyproject.toml            # Tool configuration for linters, static analysis, and testing
 └── .env.example              # Environment variables template
@@ -120,15 +134,15 @@ uvicorn app.infrastructure.main:app --host 0.0.0.0 --port 8000 --reload
 The chat interface assists users in formulating infrastructure requests using ReAct reasoning:
 
 #### On-Premise / Data Sovereignty Mode (Ollama — Recommended)
-Enables local inference without data leakage to external third-party cloud providers (Zero Data Retention). The official baseline model evaluated in the research is `qwen2.5:7b` (also compatible with `qwen2.5-coder:7b`):
+Enables local inference without data leakage to external third-party cloud providers (Zero Data Retention). The default model is IBM Granite 4.0 H-Tiny (`hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M`), the best local result of the functional evaluation (24/24 correct conversations in three complete runs, 1.4–1.6 s median on a 6 GB GPU, Apache 2.0 license). LFM3 1.7B (`hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M`, 24/24, 1.2 GB) is recommended wherever its LFM Open License v1.0 allows it (commercial use only below 10 million dollars of annual revenue). `qwen2.5:7b` (23/24) is the reference model of the chapter 9 case studies:
 
 ```bash
 # In an auxiliary terminal, launch Ollama and pull the model:
 ollama serve
-ollama pull qwen2.5:7b
+ollama pull hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M
 
 # Launch the chat interface connected to the local model:
-LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:7b streamlit run app/agent_layer/chat_app.py
+LLM_PROVIDER=ollama OLLAMA_MODEL=hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M streamlit run app/agent_layer/chat_app.py
 ```
 
 > **Remote GPU Servers:** If the IT department hosts Ollama on a centralized corporate server, simply configure `OLLAMA_HOST=http://<gpu-ip-or-domain>:11434` in the `.env` file.
@@ -138,12 +152,44 @@ LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:7b streamlit run app/agent_layer/chat_a
 streamlit run app/agent_layer/chat_app.py   # Uses LLM_PROVIDER=fake by default
 ```
 
-#### Commercial Models Mode (OpenAI / Gemini)
+#### Commercial Models Mode (OpenAI / Gemini / Groq / Mistral / Cohere)
 ```bash
 OPENAI_API_KEY=sk-... LLM_PROVIDER=openai streamlit run app/agent_layer/chat_app.py
 ```
 
+The chat interface reads `.env` (variables exported in the shell take precedence). `LLM_PROVIDER` accepts `fake`, `ollama`, `openai`, `gemini`, `groq`, `mistral` and `cohere`, each with its `*_API_KEY` and optional `*_MODEL` (see `.env.example`). An unknown provider or a missing key is reported as an error instead of silently falling back to the demo engine. On free tiers, `LLM_MIN_INTERVAL_SECONDS` spaces out calls; transient 429/5xx errors are retried automatically (`LLM_MAX_RETRIES`).
+
 * **Chat Interface URL:** [http://localhost:8501](http://localhost:8501)
+
+### 3. MCP Server and Transports
+
+The chat is an MCP client: at start-up it connects to the tool server (`app/agent_layer/mcp_server.py`), discovers the catalog with `tools/list` and invokes it with `tools/call`, like any other MCP client. `MCP_TRANSPORT` chooses how:
+
+| `MCP_TRANSPORT` | Use | What it does |
+|---|---|---|
+| `stdio` (default) | Development, single node | The chat launches the server as a subprocess; no port is opened |
+| `http` | Production | The chat connects to an MCP server running as its own service (`MCP_SERVER_URL`, token in `MCP_AUTH_TOKEN`) |
+| `inprocess` | Tests | Direct calls to the catalog functions, without a transport |
+
+To run the server as a service over Streamable HTTP:
+
+```bash
+python -m app.agent_layer.mcp_server --http                # http://127.0.0.1:8100/mcp
+MCP_TRANSPORT=http streamlit run app/agent_layer/chat_app.py
+```
+
+**Production.** Publish the server behind the cluster's TLS ingress and enable OAuth 2.1 authorization against the institutional identity provider (Keycloak, Entra ID or any OIDC provider). The server then acts as a resource server: it validates the signature (JWKS), issuer, audience, expiry and scope of each JWT, answers `401` with the RFC 9728 metadata when no token is sent and `403` when the scope is missing.
+
+```bash
+MCP_AUTH_ISSUER=https://sso.university.edu/realms/sic \
+MCP_AUTH_JWKS_URL=https://sso.university.edu/realms/sic/protocol/openid-connect/certs \
+MCP_RESOURCE_URL=https://mcp.sic.university.edu/mcp \
+MCP_AUTH_SCOPES=sic:deploy \
+MCP_ALLOWED_HOSTS=mcp.sic.university.edu \
+python -m app.agent_layer.mcp_server --http --host 0.0.0.0
+```
+
+The server refuses to listen outside `localhost` without authorization (`MCP_ALLOW_UNAUTHENTICATED=1` overrides this, for isolated networks only). The backend and the HITL dashboard do not have authentication yet (thesis §10.2.2). `python scripts/benchmark_mcp_transport.py` measures the cost of each transport per call (median ≈ 1.3 ms over stdio and 2.2 ms over HTTP, negligible next to the LLM).
 
 ---
 
@@ -177,7 +223,7 @@ git checkout -b corp/sic-deploy
 
 The platform implements the Hexagonal pattern. To deploy real container workloads to Red Hat OpenShift or Kubernetes instead of emulating them:
 
-1. Implement a concrete adapter matching the [`DeployPort`](file:///home/jesus/projects/TFM/app/domain/ports.py) contract:
+1. Implement a concrete adapter matching the [`DeployPort`](app/domain/ports.py) contract:
    ```python
    # app/infrastructure/openshift_adapter.py
    from app.domain.ports import DeployPort
@@ -204,7 +250,7 @@ The platform implements the Hexagonal pattern. To deploy real container workload
            return f"https://{intent.name}.apps.openshift.us.es"
    ```
 
-2. Inject the concrete adapter into [`app/infrastructure/main.py`](file:///home/jesus/projects/TFM/app/infrastructure/main.py):
+2. Inject the concrete adapter into [`app/infrastructure/main.py`](app/infrastructure/main.py):
    ```python
    # app/infrastructure/main.py (around line 58)
    from app.infrastructure.openshift_adapter import OpenshiftK8sAdapter
@@ -215,7 +261,7 @@ The platform implements the Hexagonal pattern. To deploy real container workload
 
 ### 3. Tuning Institutional Security Policies
 
-Operational constraints are centralized in [`app/application/security_validator.py`](file:///home/jesus/projects/TFM/app/application/security_validator.py):
+Operational constraints are centralized in [`app/application/security_validator.py`](app/application/security_validator.py):
 
 * **Trusted Container Registries (`ALLOWED_REGISTRIES`):**  
   Add internal or corporate registries:
@@ -236,13 +282,13 @@ Operational constraints are centralized in [`app/application/security_validator.
 
 To expose additional institutional services (e.g., departmental MariaDB instances, Drupal portals, or Celery task workers):
 
-1. Define the tool in [`app/agent_layer/mcp_server.py`](file:///home/jesus/projects/TFM/app/agent_layer/mcp_server.py) with `@server.list_tools()` and `@server.call_tool()`.
+1. Define the tool in [`app/agent_layer/mcp_server.py`](app/agent_layer/mcp_server.py) as a function decorated with `@mcp_server.tool()`; its type hints and `Field` descriptions become the JSON Schema.
 2. Configure declarative parameters (hardened images, ports $\ge 1024$, non-sensitive variables).
 3. The agent dynamically discovers new tools at initialization without requiring modifications to the orchestrator core.
 
 ### 5. Production Database Persistence
 
-The prototype uses SQLite (`SQLiteDeploymentRepository`). For production environments, create a class implementing [`DeploymentRepositoryPort`](file:///home/jesus/projects/TFM/app/domain/ports.py) backed by a PostgreSQL cluster and instantiate it in `app/infrastructure/main.py`.
+The prototype uses SQLite (`SQLiteDeploymentRepository`). For production environments, create a class implementing [`DeploymentRepositoryPort`](app/domain/ports.py) backed by a PostgreSQL cluster and instantiate it in `app/infrastructure/main.py`.
 
 ---
 
@@ -250,7 +296,7 @@ The prototype uses SQLite (`SQLiteDeploymentRepository`). For production environ
 
 The repository implements a multi-layer formal verification strategy designed to ensure system robustness against LLM stochasticity:
 
-* **Property-Based Testing (Hypothesis):** Systematic fuzzing over the security validator with thousands of pseudo-randomly generated inputs.
+* **Property-Based Testing (Hypothesis):** Systematic fuzzing over the security validator with about 700 pseudo-randomly generated inputs per run.
 * **Mutation Testing (Mutmut):** Introduction of logical mutants in `SecurityContextValidator` to evaluate test suite fault-detection capabilities.
 * **Metamorphic Testing:** Empirical robustness evaluation of LLMs under semantic perturbations, lexical noise, and temperature variations.
 * **End-to-End UI Testing (Playwright):** Full-flow verification automating the browser interaction through the HITL dashboard.
@@ -259,18 +305,39 @@ The repository implements a multi-layer formal verification strategy designed to
 ### Test Execution
 
 ```bash
-# 1. Quick test suite execution (65 tests in ~3.5 s):
+# 1. Quick test suite execution (~240 tests in ~15 s):
 ./scripts/run_tests_only.sh
 
 # 2. Comprehensive QA pipeline (Linters, Type Checks, Tests, Mutmut, Locust):
 ./scripts/run_tests.sh
 
-# 3. Reproduction of empirical sessions documented in Chapter 8:
-PYTHONPATH=. python3 scripts/generate_demos.py
+# 3. Case studies of Chapter 9 (starts its own throwaway backend; needs Ollama):
+python scripts/generate_demos.py
 
-# 4. Multi-model comparative benchmark (Qwen, Llama, Mistral):
-PYTHONPATH=. python3 scripts/compare_models.py
+# 4. Metamorphic batteries against real models (local, and cloud with a key in .env):
+python scripts/run_metamorphic.py --battery system --groups local cloud   # as the chat uses the model
+python scripts/run_metamorphic.py --battery raw --groups local cloud      # the model alone
 ```
+
+### Reproducing the Functional Evaluation of the Agent
+
+A single command repeats the whole experiment: it starts a throwaway backend, runs the same
+8 researcher conversations (deployments, decommissioning, status query, missing data,
+multi-turn and prompt injection) 3 times against every model of
+`scripts/evaluation_models.tsv`, and writes the scored results and a summary table:
+
+```bash
+./scripts/run_evaluation.sh                        # every model (local, Claude, cloud)
+./scripts/run_evaluation.sh --groups local --pull  # local models only, pulling missing ones
+./scripts/run_evaluation.sh --groups claude        # Claude Haiku/Sonnet/Opus via Claude Code (MCP stdio)
+./scripts/run_evaluation.sh --groups local --models 'qwen2.5' \
+    --prompts "v1_original v2_tool_map v3_final"   # system prompt comparison
+```
+
+Each run is saved in `demos/evaluation/runs/<date-time>/` (`summary.md`, `results.jsonl`,
+`environment.txt`). Models whose API key or CLI is missing are skipped and listed; runs that
+fail because of the provider's quota or network are kept but not scored. See
+[`demos/evaluation/README.md`](demos/evaluation/README.md) for the scoring criteria.
 
 To reset and clean up test fixtures and generated reports:
 ```bash
@@ -285,10 +352,10 @@ The MCP server is interoperable with any compliant MCP client. Its declarative s
 
 ```bash
 # Requires Node.js / npx
-npx @modelcontextprotocol/inspector .venv/bin/python app/agent_layer/mcp_server.py
+npx @modelcontextprotocol/inspector .venv/bin/python -m app.agent_layer.mcp_server
 ```
 
-Once launched, navigate to `http://localhost:5173` to inspect JSON Schema signatures for `deploy_congress_web`, `deploy_python_app`, `deploy_wordpress`, etc.
+Once launched, navigate to `http://localhost:5173` to inspect JSON Schema signatures for `deploy_congress_web`, `deploy_python_app`, `deploy_department_cms`, etc.
 
 ---
 
@@ -297,8 +364,9 @@ Once launched, navigate to `http://localhost:5173` to inspect JSON Schema signat
 Comprehensive formal academic documentation is available in the [`memoria/`](memoria/) directory:
 
 * **Thesis Chapters:** Symmetrically structured in English ([`memoria/en/`](memoria/en/)) and Spanish ([`memoria/es/`](memoria/es/)), authored in standalone Markdown and optimized for direct rendering on GitHub.
-* **Official Consolidated PDF:** Final compiled thesis document (161 pages) assembled with the official vector cover of the University of Seville:  
-  👉 **[`memoria/TFM_JesusSolisOrtega_ES.pdf`](memoria/TFM_JesusSolisOrtega_ES.pdf)**
+* **Official Consolidated PDF:** Final compiled thesis document assembled with the official vector cover of the University of Seville:  
+  👉 **[`memoria/TFM_JesusSolisOrtega_ES.pdf`](memoria/TFM_JesusSolisOrtega_ES.pdf)** (Spanish, official version)  
+  👉 **[`memoria/TFM_JesusSolisOrtega_EN.pdf`](memoria/TFM_JesusSolisOrtega_EN.pdf)** (English translation)
 
 ---
 
