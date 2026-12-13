@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `docs/` with architecture, configuration, evaluation, development and extension
+  guides, and architecture decision records.
+
+### Changed
+- The README presents the project as a product; details live in `docs/`.
+- The package is named `agentic-deployer` in `pyproject.toml`.
+- Screenshots are captured into `docs/img/`.
+
+### Removed
+- The thesis and its tooling (index page script, `test_mutmut.ini`) from the main
+  branch. They remain in the `v1.0.0` and `tfm-submission` tags.
+
 ## [1.0.0] - 2026-12-13
 
 Revised and extended version of the system and thesis originally submitted as a

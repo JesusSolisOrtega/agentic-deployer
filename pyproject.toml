@@ -1,14 +1,15 @@
 # ===========================================================================
-# pyproject.toml — Configuración centralizada de herramientas QA
-# ===========================================================================
-# Este archivo gobierna pytest, ruff, mypy y coverage desde un solo lugar.
-# Referencia: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
+# pyproject.toml: project metadata and tool configuration (pytest, coverage,
+# ruff, mypy). Dependencies are declared in requirements.txt.
 # ===========================================================================
 
 [project]
-name = "middleware-orquestador-hitl"
-version = "0.1.0"
-description = "MVP — Middleware Orquestador de Despliegues con HITL y protocolo MCP"
+name = "agentic-deployer"
+version = "1.1.0.dev0"
+description = "Internal developer platform where an LLM agent prepares deployments through MCP and a human approves them"
+readme = "README.md"
+license = "AGPL-3.0-only"
+authors = [{ name = "Jesús Solís Ortega" }]
 requires-python = ">=3.12"
 
 
