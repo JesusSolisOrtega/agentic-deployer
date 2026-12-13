@@ -61,19 +61,33 @@ Algorithm 2 illustrates how the system dynamically transforms a pure Python func
 
 This approach establishes a **Single Source of Truth**. Engineers annotate infrastructure functions using standard Python Type Hints (e.g., `port: int`) and docstrings. Upon initialization, the MCP server parses annotations, synthesizes compliant JSON Schemas, and advertises them to the orchestrator, eliminating contract drift.
 
-### 6.1.2. Network Isolation via Standard I/O (*stdio*) Transport
+#### Contract design: few degrees of freedom and deterministic normalization
 
-The MCP specification supports multiple transport bindings, notably *Server-Sent Events* (SSE) over HTTP and Standard Input/Output (*stdio*).
+The catalog tools are designed so that the model supplies as little as possible. Each tool fixes the image, port and resources; the model only provides the name and one or two business facts (database engine and version, Python version, number of attendees). On those facts, the server applies deterministic rules before calling the backend:
 
-In conventional distributed architectures, communication between the Frontend Agent (Container A) and the Tool Server (Container B) might default to a REST API. However, in stochastic agent workflows where a ReAct loop may invoke multiple tools sequentially to query system state, TCP/IP overhead (HTTP header encapsulation, loopback socket latency, serialization) introduces unnecessary operational delays.
+- **Service name:** normalized to a DNS-1123 label (`Congreso IA 2025` → `congreso-ia-2025`), with the generic words before the name removed, so that "departamento de Matemáticas" and "Matemáticas" produce the same service (`cms-matematicas`), as do "proyecto genómica" and "genómica".
+- **Database project:** required. If the user has not given it, the model must ask; before, its absence produced generic names (`mysql-db`) that collided between groups.
+- **Congress traffic:** the parameter description states that it is only derived from a number of attendees given by the user and is otherwise omitted (low level).
 
-Consequently, *Agentic Deployer* enforces a restrictive architectural design choice: **The primary tool calling channel is bound strictly to local `stdio` (Standard Input / Standard Output) streams**.
+The three rules came from the metamorphic battery under production conditions (§8.4.3 and §9.3.1): the models kept or dropped the generic words at random, left out the project when it arrived in another turn, and made up the traffic level. These are defects of the contract, not of the model, and they are fixed in software without relying on its behavior.
 
-This choice provides three distinct architectural advantages:
+### 6.1.2. MCP Transports: *stdio* by Default, *Streamable HTTP* for Production
 
-1. **Sub-Millisecond Inter-Process Communication (IPC):** Communicating over kernel pipes bypasses the network stack (OSI Layers 4–7). Tool dispatch latency drops from ~20 ms (local HTTP) to under ~1 ms, preserving conversational responsiveness.
-2. **Zero Network Attack Surface (Zero-Trust):** Unlike network sockets (susceptible to internal port scans and Server-Side Request Forgery), a `stdio` process binds no network ports. External attackers cannot reach infrastructure tools without local OS-level process tree compromise.
-3. **Operational Simplicity (Sidecar Pattern):** Eliminating internal reverse proxies, load balancers, and TLS certificates allows the tool server to deploy seamlessly alongside the orchestrator in a sidecar pattern.
+The MCP specification defines two standard transports for JSON-RPC messages: standard input/output (*stdio*), where the client launches the server as a child process, and *Streamable HTTP*, where the server is an independent network service (the former SSE transport is deprecated). The *Agentic Deployer* chat is a genuine MCP client (`app/agent_layer/mcp_client.py`): it discovers tools with `tools/list` and invokes them with `tools/call` over the configured transport (`MCP_TRANSPORT`), exactly like Claude Code or the MCP Inspector. A single server, with the same validation, serves every client.
+
+- ***stdio* (default):** for development and single-node deployments. The chat launches the server as a subprocess, no network port is opened and only the parent process can talk to it.
+- ***Streamable HTTP*:** the production transport. The MCP server runs as its own service (`--http`, port 8100) behind the TLS ingress, shared by the chat, Claude Code or the technical staff's IDEs. It requires OAuth 2.1 authorization: the server is a resource server validating tokens from the institutional identity provider. Outside `localhost` it refuses to start without it.
+- **In process:** reserved for tests and evaluation without a transport; the orchestrator calls the catalog functions directly.
+
+Transport latency was measured with `scripts/benchmark_mcp_transport.py`: 300 invocations per mode of a call the server answers without contacting the backend (a database engine outside the catalog), isolating the protocol cost. The median was **0.6 ms** in process (p95: 0.7 ms), **1.3 ms** over *stdio* (p95: 1.6 ms) and **2.2 ms** over local *Streamable HTTP* (p95: 2.8 ms). Compared with the 1–30 s each language-model turn takes (Chapter 9), the difference is negligible. The functional battery of Chapter 9, repeated over *stdio* with three local models, gave the same results as in process within the variation between repetitions (Granite 4.0 H-Tiny 24/24 in both modes, Qwen2.5 7B 24/24 in both, Llama 3.2 19/24 versus 21/24). In short, **the transport is chosen for deployment topology and security, not for performance**.
+
+In an institutional deployment, *Streamable HTTP* is the desirable option for three reasons:
+
+1. **Independent life cycle and scaling:** the MCP server is deployed, updated and scaled like any other cluster service. With *stdio*, each chat replica launches and keeps its own server.
+2. **Single control point for several clients:** the chat, Claude Code, the technical staff's IDEs and automations reach the same catalog. Each request is tied to the client's identity (`client_id` and `sub` of the token).
+3. **Industry-standard security:** the server (`app/agent_layer/mcp_auth.py`) manages no credentials of its own. It accepts JWT tokens issued by the university's identity provider (Keycloak, Entra ID or any OIDC provider) and verifies the signature (JWKS), issuer, audience, expiry and the required scope (`sic:deploy`). It also publishes the protected resource metadata (RFC 9728 [31]) so the client knows where to obtain the token. TLS terminated at the ingress and DNS rebinding protection (`MCP_ALLOWED_HOSTS`) complete it.
+
+*stdio* remains the default because it exposes no port and needs no identity infrastructure, which suits development and single-node deployments. Both transports are covered by integration tests that start the real server as a separate process. For HTTP, they check that a request without a token gets `401` with a `WWW-Authenticate` header, that a token without the required scope gets `403`, that a token issued for another audience is rejected, and that a valid token lists the catalog.
 
 Figure 14 illustrates the complete message lifecycle of an MCP interaction, from tool discovery to execution and observation:
 
@@ -81,7 +95,7 @@ Figure 14 illustrates the complete message lifecycle of an MCP interaction, from
 sequenceDiagram
     participant Orch as Orchestrator<br/>(Streamlit)
     participant LLM as LLM Engine<br/>(OpenAI / Ollama)
-    participant MCP as MCP Server<br/>(stdio)
+    participant MCP as MCP Server<br/>(stdio or HTTP)
     participant BE as FastAPI Backend<br/>(:8000)
 
     Note over Orch,MCP: Initialization Phase (Executed once per session)
@@ -113,15 +127,12 @@ The interaction modeled in Figure 14 divides into two operational phases:
    - The orchestrator injects these schemas into the LLM context alongside system instructions.
 2. **Execution and Observation Phase (Per conversation turn):**
    - When the model determines an infrastructure action is required, it emits a structured `tool_call` object.
-   - The orchestrator intercepts the call and dispatches `tools/call` over `stdio` pipes.
+   - The orchestrator intercepts the call and dispatches `tools/call` over the configured transport (*stdio* or *Streamable HTTP*).
    - The MCP server maps arguments into a typed HTTP REST payload (`POST /mcp/intent`) dispatched to the FastAPI backend on port 8000.
    - Following deterministic policy validation, the backend records the request in `PENDING_APPROVAL`, returning an HTTP `201 Created` status with an assigned `deployment_id`.
    - The MCP server wraps this response into an observation returned to the orchestrator, which injects it into the LLM prompt for final natural language generation.
 
-> **Implementation Note (Integrated vs. Canonical Transport):**  
-> 1. **Integrated In-Memory Mode (Streamlit MVP):** Tool registries and dispatchers are loaded within the same Python process (`TOOL_REGISTRY`, `TOOL_DEFINITIONS`). Execution is an in-process Python call, eliminating IPC serialization overhead and reducing invocation latency to microseconds. This simplified thread management within Streamlit.  
-> 2. **Canonical External Mode (`stdio`):** When the agent and MCP server execute as distinct operating system processes (e.g., connecting external tools like Claude Desktop or standalone CLI scripts), communication proceeds via standard input/output pipes with structured JSON-RPC frames. In this mode, serialization latency remains sub-millisecond (<1 ms), providing memory isolation between processes.  
-> Both modes share identical interfaces, decoupled by `AgentOrchestrator`.
+> **Implementation Note (the chat's MCP client):** The client keeps a single MCP session per chat server, opened at start-up and shared by every conversation. The session lives in a thread with its own event loop, because the SDK's asynchronous library requires the connection to be opened and closed by the same task; the orchestrator's synchronous calls are queued onto that loop. The catalog given to the LLM comes from `tools/list` and is translated to the function-calling format by the same module (`mcp_catalog.py`) the in-process mode uses, so both produce identical definitions, which the tests verify. An invalid argument, a backend outage or a transport failure reaches the model as an error result with the reason, so it can correct the call or inform the user.
 
 ## 6.2. Multi-Provider Abstraction and Data Sovereignty
 
@@ -131,7 +142,7 @@ To safeguard system longevity, *Agentic Deployer* enforces complete provider agn
 
 ### 6.2.1. The Abstract Contract (Adapter and Factory Patterns)
 
-Provider isolation is implemented via two classic Gang of Four (GoF) design patterns [30]: the **Adapter** pattern and the **Factory Method** pattern.
+Provider isolation is implemented via two classic Gang of Four (GoF) design patterns [32]: the **Adapter** pattern and the **Factory Method** pattern.
 
 The `AgentOrchestrator` never directly imports proprietary vendor SDKs. It interacts exclusively with an Abstract Base Class (ABC) named `LLMClient`:
 
@@ -152,14 +163,14 @@ METHOD chat(messages, tools):
 The system provides three concrete adapters fulfilling this contract:
 
 - **`OpenAILLMClient`:** Formats conversations to the OpenAI REST specification (`messages`, `tools`, `tool_choice`), manages TLS handshakes to cloud APIs, and deserializes response payloads.
-- **`OllamaLLMClient`:** A native adapter built upon Ollama's official Python SDK [31] (`ollama.Client`) connecting to `http://localhost:11434`. It guarantees that **zero prompt tokens leave the institutional private network**:
+- **`OllamaLLMClient`:** A native adapter built upon Ollama's official Python SDK [33] (`ollama.Client`) connecting to `http://localhost:11434`. It guarantees that **zero prompt tokens leave the institutional private network**:
 
 ```text
 PSEUDOCODE: Local Ollama Client Implementation
 
 CLASS OllamaLLMClient IMPLEMENTS LLMClient:
   ATTRIBUTES:
-    model: String (e.g., "qwen2.5-coder:7b")
+    model: String (e.g., "granite-4.0-h-tiny")
     host_server: String (e.g., "http://localhost:11434")
     ollama_client: ClientSDK(host=host_server)
 
@@ -202,7 +213,7 @@ OUTPUT: llm_engine -> Concrete instance implementing LLMClient
 
 BEGIN
   IF provider EQUALS "ollama" THEN
-    RETURN NEW OllamaLLMClient(model="qwen2.5-coder:7b")
+    RETURN NEW OllamaLLMClient(model="granite-4.0-h-tiny")
   ELSE IF provider EQUALS "openai" THEN
     RETURN NEW OpenAILLMClient(model="gpt-4o-mini")
   ELSE
@@ -213,11 +224,21 @@ END
 
 This dependency injection design allows **swapping inference engines simply by changing an environment variable and restarting the process**, without altering a single line of business logic.
 
-### 6.2.2. Selection of the Local Model (Qwen 2.5 Coder)
+### 6.2.2. Selection of the Local Model (IBM Granite 4.0 H-Tiny)
 
-Modern open-weights ecosystems offer numerous models capable of running on modest local hardware (e.g., 6–8 GB VRAM). For the local evaluation testbed, **Qwen 2.5 Coder (7B)** from Alibaba Cloud was selected over general-purpose alternatives such as Llama 3.2, Mistral, or baseline Qwen 2.5.
+Open-weights ecosystems offer many models capable of running on modest local hardware (6 GB of VRAM on the test machine). The default model was not chosen by reputation but through the functional evaluation of Chapter 9 (§9.3.2): every model held the assistant's eight conversations, three times each, with the same `SYSTEM_PROMPT`, the same MCP catalog and a real backend.
 
-This decision was driven by Tool Calling reliability. The Coder variant undergoes extensive instruction fine-tuning on structured source code and schema-following corpora, conferring superior JSON generation accuracy. During empirical testing, general-purpose 7B models frequently generated malformed JSON or dropped required schema keys when processing ambiguous prompts. **Qwen 2.5 Coder (7B)** was the only local model in its weight class to successfully pass 100% of the Metamorphic Test battery, demonstrating robust resilience under linguistic variance (Chapter 9).
+During prototyping the project used **Qwen 2.5 Coder (7B)**, on the assumption that its fine-tuning on code would make its JSON output more reliable. The evaluation did not confirm that assumption: with the final design, `qwen2.5-coder:7b` solves all 24 conversations and `qwen2.5:7b` 23, but neither serves the legitimate part of the injection: both refuse the whole request, a safe behavior that forces the user to rephrase it. Both also run 21% of the model on the CPU, and `qwen2.5-coder:7b` passes only 14 of the 18 metamorphic comparisons under production conditions (§9.3). In addition, `qwen2.5-coder:7b` often writes its calls as JSON text instead of using the tool API, so the orchestrator has to recover them (§6.3.1).
+
+The default model (`DEFAULT_OLLAMA_MODEL`, overridable with `OLLAMA_MODEL`) is **IBM Granite 4.0 H-Tiny** (`hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M`) [34], for three measured reasons:
+
+- **Reliability:** 24/24 correct conversations in three complete, independent runs, the last two with the MCP client over *stdio*, including the prompt injection: it serves the legitimate request with a catalog image, also in the 20 repetitions of a targeted test (§9.3.2), instead of refusing it whole as many models do. In the metamorphic tests under production conditions it passes 16 of 18 comparisons (§9.3.1).
+- **Latency:** 1.4–1.6 s median per conversation in the three runs, against 5.7 s for `qwen2.5:7b` on the same machine. Its hybrid Mamba-2/transformer mixture-of-experts architecture (6.9 B total parameters, about 1 B active per token) explains why it is faster than dense 7 B models.
+- **Footprint and license:** 4.2 GB quantized (Q4_K_M); loaded, it takes 4.1 GB and runs entirely on a 6 GB consumer GPU, whereas `qwen2.5:7b` runs 21% of the model on the CPU (§9.3.2). It is released under Apache 2.0, compatible with institutional deployment without usage restrictions.
+
+**Recommended alternative: LFM3 1.7B** (`hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M`) [35]. It also gets all 24 conversations right in the three runs and serves the injection in the 20 repetitions of the targeted test, it is invariant in the metamorphic tests under production conditions (18 of 18), and all its calls match the expected one, whereas Granite sometimes sets a traffic level the user did not give (§9.3.1). It takes only 1.2 GB, at the cost of a 4.1 s median. Its license, the LFM Open License v1.0, allows commercial use only by entities with less than 10 million dollars in annual revenue, exempts non-profit organizations only for non-commercial or research use, and does not mention public administrations. That is why Granite remains the default model, and LFM3 is recommended wherever the institution confirms that its license allows it (setting `OLLAMA_MODEL` is enough).
+
+`qwen2.5:7b` remains the reference model of the case studies in §9.2: its partial failures (the extra confirmation in scenario 1, the full refusal of the injection) illustrate the system's barriers better than a model that always succeeds.
 
 ### 6.2.3. Data Sovereignty in Institutional Environments
 
@@ -227,7 +248,7 @@ Beyond clean architecture, multi-provider abstraction satisfies critical enterpr
 
 The architecture accommodates distinct operational risk profiles:
 - **Non-Sensitive Workloads:** In public academic sandboxes, the factory can route traffic to cloud APIs (e.g., OpenAI), taking advantage of elastic cloud infrastructure.
-- **Confidential / Air-Gapped Environments:** For sensitive services (patient healthcare databases, student academic registries), operations teams set `LLM_PROVIDER=ollama`. Inference executes entirely on GPU servers hosted inside the institutional datacenter, guaranteeing *Zero Data Retention*.
+- **Confidential / Air-Gapped Environments:** For sensitive services (patient healthcare databases, student academic registries), operations teams set `LLM_PROVIDER=ollama` to inject the Ollama adapter [27]. Inference executes entirely on GPU servers hosted inside the institutional datacenter, guaranteeing *Zero Data Retention*.
 
 ## 6.3. Cognitive Loop and Stochastic Resilience (ReAct Pattern)
 
@@ -326,6 +347,10 @@ Algorithm 3 formalizes this orchestration engine:
 <p align="center"><i><b>Algorithm 3:</b> Cognitive Orchestration Loop (ReAct Loop).</i></p>
 
 Enforcing `MAX_TURNS` represents a critical operational guardrail, preventing runaway token consumption if the model loops over unresolvable errors.
+
+#### Recovery of tool calls written as text
+
+Some local models do not use the tool API and write the call in the message content: a `{"name": ..., "arguments": ...}` object, sometimes inside a code block or `<tool_call>` tags, or the tool name followed by its arguments (`deploy_congress_web {"project_name": ...}`). When the response carries no API calls, the orchestrator looks for them in the text (`_recover_text_tool_calls`) under three constraints: the tool must be among those offered in that request, the arguments must be a JSON object, and the text that is not part of the call is kept. A recovered call follows the same path as any other: schema validation in the MCP server, backend policies and human approval. The reasoning blocks (`<think>`) that some models write inline are removed before the reply is shown.
 
 ### 6.3.2. Security Feedback Loop and Autonomous Self-Correction
 

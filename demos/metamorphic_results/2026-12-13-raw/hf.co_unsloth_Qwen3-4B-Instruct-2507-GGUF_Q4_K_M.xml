@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="6" time="17.539" timestamp="2026-12-13T03:01:34.899301+01:00" hostname="tuxedo-os"><testcase classname="app.tests.test_metamorphic" name="test_mr1_order_permutation" time="9.003" /><testcase classname="app.tests.test_metamorphic" name="test_mr2_noise_invariance" time="2.019"><failure message="AssertionError: assert 'mi-web' == 'my-web'&#10;  &#10;  - my-web&#10;  ?  ^&#10;  + mi-web&#10;  ?  ^">app/tests/test_metamorphic.py:140: in test_mr2_noise_invariance
+    assert result_base.get("name") == result_noisy.get("name") == "mi-web"
+E   AssertionError: assert 'mi-web' == 'my-web'
+E     
+E     - my-web
+E     ?  ^
+E     + mi-web
+E     ?  ^</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr3_case_invariance" time="1.776" /><testcase classname="app.tests.test_metamorphic" name="test_mr4_incremental_context" time="1.065"><failure message="AssertionError: assert 'app-test' == None&#10; +  where 'app-test' = &lt;built-in method get of dict object at 0x7f1268388cc0&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7f1268388cc0&gt; = {'cpu': '250m', 'image': 'node:18', 'internal_port': 3000, 'name': 'app-test', ...}.get&#10; +  and   None = &lt;built-in method get of dict object at 0x7f12683912c0&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7f12683912c0&gt; = {}.get">app/tests/test_metamorphic.py:182: in test_mr4_incremental_context
+    assert result_single.get("name") == result_incremental.get("name") == "app-test"
+E   AssertionError: assert 'app-test' == None
+E    +  where 'app-test' = &lt;built-in method get of dict object at 0x7f1268388cc0&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7f1268388cc0&gt; = {'cpu': '250m', 'image': 'node:18', 'internal_port': 3000, 'name': 'app-test', ...}.get
+E    +  and   None = &lt;built-in method get of dict object at 0x7f12683912c0&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7f12683912c0&gt; = {}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr5_paraphrasing" time="1.419" /><testcase classname="app.tests.test_metamorphic" name="test_mr6_language_invariance" time="2.083" /></testsuite></testsuites>

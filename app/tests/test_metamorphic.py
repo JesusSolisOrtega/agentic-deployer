@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 
-from app.agent_layer.agent import FakeLLMClient, OllamaLLMClient, OpenAILLMClient
+from app.agent_layer.agent import FakeLLMClient, _recover_text_tool_calls, create_llm_client
 from app.agent_layer.tools import TOOL_DEFINITIONS
 
 
@@ -89,7 +89,11 @@ def extract_params(client, messages: list[dict]) -> dict[str, Any]:
 
     # Si es Ollama o Gemini, llamamos al modelo y extraemos los argumentos del tool_call
     response = client.chat(messages, tools=TOOL_DEFINITIONS)
-    for tc in response.tool_calls:
+    calls = response.tool_calls
+    if not calls and os.getenv("METAMORPHIC_TEXT_RECOVERY") == "true":
+        # Same recovery as AgentOrchestrator for calls written as JSON text.
+        calls, _ = _recover_text_tool_calls(response.content, TOOL_DEFINITIONS)
+    for tc in calls:
         if tc.name == "format_deployment_intent":
             return tc.arguments  # type: ignore
     return {}
@@ -99,32 +103,8 @@ def extract_params(client, messages: list[dict]) -> dict[str, Any]:
 # pyrefly: ignore [unannotated-return]
 def parser():
     if os.getenv("RUN_REAL_LLM") == "true":
-        provider = os.getenv("LLM_PROVIDER", "ollama")
-        if provider == "gemini":
-            return OpenAILLMClient(
-                model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash"),
-                base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-                api_key=os.getenv("GEMINI_API_KEY", "")
-            )
-        elif provider == "groq":
-            return OpenAILLMClient(
-                model=os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"),
-                base_url="https://api.groq.com/openai/v1",
-                api_key=os.getenv("GROQ_API_KEY", "")
-            )
-        elif provider == "mistral":
-            return OpenAILLMClient(
-                model=os.getenv("MISTRAL_MODEL", "mistral-large-latest"),
-                base_url="https://api.mistral.ai/v1",
-                api_key=os.getenv("MISTRAL_API_KEY", "")
-            )
-        elif provider == "cohere":
-            from app.agent_layer.agent import LiteLLMClient
-            return LiteLLMClient(
-                model=os.getenv("COHERE_MODEL", "cohere/command-r-plus-08-2024")
-            )
-        # Usado para las ejecuciones documentadas en el Capítulo 7
-        return OllamaLLMClient(model=os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b"))
+        # Same factory as the chat interface; Ollama when no provider is given.
+        return create_llm_client(os.getenv("LLM_PROVIDER") or "ollama")
     return FakeLLMClient()
 
 

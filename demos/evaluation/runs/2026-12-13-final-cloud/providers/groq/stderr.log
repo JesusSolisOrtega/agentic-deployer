@@ -1,0 +1,438 @@
+Starting MCP server 'agentic-deployer' over stdio
+[12/13/26 04:40:45] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:40:47] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:40:51] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:40:54] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 11.000000                     
+                             seconds                                            
+[12/13/26 04:41:06] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 3.000000                      
+                             seconds                                            
+[12/13/26 04:41:09] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 13.000000                     
+                             seconds                                            
+[12/13/26 04:41:23] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 12.000000                     
+                             seconds                                            
+[12/13/26 04:41:35] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:41:36] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+[12/13/26 04:41:37] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+[12/13/26 04:41:38] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+[12/13/26 04:41:39] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+Starting MCP server 'agentic-deployer' over stdio
+[12/13/26 04:41:46] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:41:48] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:41:51] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:41:52] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:41:55] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:41:58] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:41:59] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:02] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:05] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:08] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:11] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:12] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:15] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:16] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:18] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:19] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:22] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:25] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:28] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:29] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 7.000000                      
+                             seconds                                            
+[12/13/26 04:42:37] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 8.000000                      
+                             seconds                                            
+[12/13/26 04:42:46] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 4.000000                      
+                             seconds                                            
+[12/13/26 04:42:50] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 2.000000                      
+                             seconds                                            
+[12/13/26 04:42:52] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:42:53] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 4.000000                      
+                             seconds                                            
+[12/13/26 04:42:57] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 3.000000                      
+                             seconds                                            
+[12/13/26 04:43:01] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 4.000000                      
+                             seconds                                            
+[12/13/26 04:43:05] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 2.000000                      
+                             seconds                                            
+[12/13/26 04:43:08] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 2.000000                      
+                             seconds                                            
+[12/13/26 04:43:11] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 8.000000                      
+                             seconds                                            
+[12/13/26 04:43:19] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 2.000000                      
+                             seconds                                            
+[12/13/26 04:43:22] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 4.000000                      
+                             seconds                                            
+[12/13/26 04:43:26] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 3.000000                      
+                             seconds                                            
+[12/13/26 04:43:29] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:43:30] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 7.000000                      
+                             seconds                                            
+[12/13/26 04:43:37] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 2.000000                      
+                             seconds                                            
+[12/13/26 04:43:39] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:43:40] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 5.000000                      
+                             seconds                                            
+[12/13/26 04:43:45] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:43:46] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 2.000000                      
+                             seconds                                            
+[12/13/26 04:43:48] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 1.000000                      
+                             seconds                                            
+[12/13/26 04:43:49] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 3.000000                      
+                             seconds                                            
+[12/13/26 04:43:52] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 3.000000                      
+                             seconds                                            
+[12/13/26 04:43:56] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 1.000000                      
+                             seconds                                            
+[12/13/26 04:43:57] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+[12/13/26 04:43:59] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 2.000000                      
+                             seconds                                            
+[12/13/26 04:44:01] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     
+                    INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 429 Too Many                
+                             Requests"                                          
+                    INFO     Retrying request to            _base_client.py:1172
+                             /chat/completions in 2.000000                      
+                             seconds                                            
+[12/13/26 04:44:04] INFO     HTTP Request: POST                  _client.py:1025
+                             https://api.groq.com/openai/v1/chat                
+                             /completions "HTTP/1.1 200 OK"                     

@@ -1,6 +1,6 @@
 # Declaración de Autoría
 
-D. **Jesús Solís Ortega**, autor del Trabajo Fin de Máster titulado *«Diseño e implementación de una Plataforma Interna de Despliegue (IDP) en Openshift controlada por Agentes IA mediante el protocolo MCP (Agentic Deployer)»*, presentado en Sevilla para la obtención del título de **Máster en Ingeniería del Software: Cloud, Datos y Gestión TI** por la Universidad de Sevilla, declara bajo su responsabilidad que:
+D. **Jesús Solís Ortega**, autor del Trabajo Fin de Máster titulado *«Diseño e implementación de una Plataforma Interna de Despliegue (IDP) en OpenShift controlada por Agentes IA mediante el protocolo MCP (Agentic Deployer)»*, presentado en Sevilla para la obtención del título de **Máster en Ingeniería del Software: Cloud, Datos y Gestión TI** por la Universidad de Sevilla, declara bajo su responsabilidad que:
 
 1. El trabajo es original y ha sido realizado por el autor bajo la supervisión y orientación de su tutor académico.
 2. Se han citado adecuadamente todas las fuentes consultadas, tanto bibliográficas como documentales y digitales, de acuerdo con los estándares de rigor académico.

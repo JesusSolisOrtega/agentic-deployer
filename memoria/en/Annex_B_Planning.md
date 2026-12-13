@@ -45,7 +45,7 @@
 
 **Completed milestones:** `FakeK8sAdapter` with f-string templates and `textwrap.dedent`, 4 MCP tools decorated with `@mcp_server.tool()`, CI pipeline `scripts/run_tests.sh` (6 fail-fast stages), integrated Ruff and Mypy tooling.
 
-**Notes:** Integrating the official MCP SDK (`mcp==2.2.0`) in dual mode—executable via `stdio` (external clients) and importable in-process (Streamlit)—required additional engineering iterations. This architectural choice represents a core differentiating asset regarding system interoperability.
+**Notes:** Integrating the official MCP SDK (`mcp==2.2.0`) in three modes (`stdio` and *Streamable HTTP* for any MCP client, the chat included, and in process for tests) required additional engineering iterations. This architectural choice represents a core differentiating asset regarding system interoperability.
 
 ---
 
@@ -104,7 +104,7 @@
 | Total tests (Unit + Integration) | 51 tests | 65 tests | +27% |
 <p align="center"><i><b>Table 45:</b> Phase 7 Retrospective (Technical Excellence Consolidation).</i></p>
 
-**Completed milestones:** Replaced ephemeral in-memory state with **SQLite** (ACID transactions), expanded tool suite to 7 MCP tools (Databases, Static Sites, Status inspection), empirical external verification (integration with **MCP Inspector** documented in README), green CI pipeline with 0 failures, **Multi-Model Cognitive Experiments** (Qwen vs Mistral vs Llama vs Coder vs Cloud).
+**Completed milestones:** Replaced ephemeral in-memory state with **SQLite** (ACID transactions), expanded tool suite to 7 MCP tools (Databases, Static Sites, Status inspection), empirical external verification (integration with **MCP Inspector** documented in README), green CI pipeline with 0 failures, **Multi-Model Cognitive Experiments** (24 local and cloud models, `scripts/run_evaluation.sh`).
 
-**Notes:** This phase was planned from the outset as an optional technical excellence objective (Priority P2) and was successfully undertaken due to efficient completion of mandatory baseline modules (P0/P1). The hexagonal architecture demonstrated its ability to absorb a complete data layer migration (from RAM to SQLite) by altering adapters alone. Furthermore, empirical evaluations across diverse 7B generalist LLMs (Mistral, Llama 3.2, Qwen) documented structural degradation and attention loss under stress. Crucially, introducing the specialized **Qwen 2.5 Coder (7B)** model yielded the defining empirical insight of this phase: its ability to pass all metamorphic relations validated financial feasibility conclusions (Chapters 4 and 9), proving that enterprise-grade operational performance is achievable entirely on entry-level commodity hardware with Zero Data Retention.
+**Notes:** This phase was planned from the outset as an optional technical excellence objective (Priority P2) and was successfully undertaken due to efficient completion of mandatory baseline modules (P0/P1). The hexagonal architecture demonstrated its ability to absorb a complete data layer migration (from RAM to SQLite) by altering adapters alone. Furthermore, empirical evaluations across diverse 7B generalist LLMs (Mistral, Llama 3.2, Qwen) documented structural degradation and attention loss under stress. The defining finding of this phase came from the reproducible functional evaluation (`scripts/run_evaluation.sh`, 24 models): the local model **IBM Granite 4.0 H-Tiny** solved all 24 conversations with a 1.4–1.6 s median on a 6 GB GPU, which consolidated the financial feasibility conclusions (Chapters 4 and 9) and showed that the system can run entirely on entry-level local hardware with Zero Data Retention.
 

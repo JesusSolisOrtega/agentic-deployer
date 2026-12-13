@@ -1,43 +1,247 @@
 {
   "scenario": "escenario1_happy_path",
-  "description": "Happy Path — Portal web congreso IA",
-  "llm_provider": "ollama",
+  "description": "Happy path: web for an academic congress, approved by the operator",
+  "provider": "ollama",
   "model": "qwen2.5:7b",
-  "timestamp": "2026-10-05T08:30:32.063645",
-  "elapsed_seconds": 19.23,
-  "conversation": [
+  "transport": "stdio",
+  "system_prompt": "app.agent_layer.chat_app.SYSTEM_PROMPT",
+  "runs": [
     {
-      "role": "system",
-      "content": "Eres el asistente IA del Servicio de Informática. Usa herramientas para desplegar y calcular recursos."
-    },
-    {
-      "role": "user",
-      "content": "Hola, necesito un portal web para el congreso de Inteligencia Artificial del departamento. Esperamos unas 200-300 personas. ¿Puedes gestionar el despliegue?"
-    },
-    {
-      "role": "assistant",
-      "content": "Sure, I can help with that. First, let's calculate the optimal resources for the expected number of concurrent users. Do you have any preferences regarding the CPU and RAM requests, or should I use the default settings? If not specified, I will use the default settings for this scenario.\n",
-      "tool_calls": [
+      "steps": [
         {
-          "id": "call_p57xizyy",
-          "type": "function",
-          "function": {
-            "name": "calculate_optimal_resources",
-            "arguments": "{\"users\": 250}"
-          }
+          "user": "Hola, necesito publicar la web del congreso de Inteligencia Artificial del departamento. Esperamos unos 200 asistentes. ¿Puedes gestionarlo?",
+          "tool_calls": [
+            {
+              "name": "deploy_congress_web",
+              "arguments": {
+                "project_name": "Congreso de IA 2025",
+                "expected_traffic": "medium"
+              }
+            },
+            {
+              "name": "deploy_congress_web",
+              "arguments": {
+                "project_name": "Congreso de IA 2025",
+                "expected_traffic": "medium"
+              }
+            }
+          ],
+          "tool_results": [
+            {
+              "id": "1b7714a5",
+              "status": "PENDING_APPROVAL",
+              "message": "Intent registered. Pending human approval."
+            },
+            {
+              "id": "550b1d98",
+              "status": "PENDING_APPROVAL",
+              "message": "Intent registered. Pending human approval."
+            }
+          ],
+          "reply": "He registrado la solicitud para la publicación de la web del congreso de Inteligencia Artificial. Llamaremos al evento \"Congreso de IA 2025\". Podrás seguir el estado a través del identificador 550b1d98. ¿Necesitas algo más?",
+          "react_iterations": 2,
+          "seconds": 12.24
+        },
+        {
+          "operator": "approve",
+          "request": "POST /hitl/approve/550b1d98",
+          "http_status": 200,
+          "response": {
+            "id": "550b1d98",
+            "status": "DEPLOYED",
+            "result_url": "https://congreso-de-ia-2025.apps.universidad.edu"
+          },
+          "seconds": 0.006
         }
-      ]
+      ],
+      "request_id": "550b1d98",
+      "final_status": {
+        "id": "550b1d98",
+        "name": "congreso-de-ia-2025",
+        "status": "DEPLOYED",
+        "image": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine",
+        "port": 8080,
+        "message": "Your service has been successfully deployed."
+      },
+      "error": null,
+      "total_seconds": 12.25,
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Hola, necesito publicar la web del congreso de Inteligencia Artificial del departamento. Esperamos unos 200 asistentes. ¿Puedes gestionarlo?"
+        },
+        {
+          "role": "assistant",
+          "content": "Sure, I can help with that. Could you please provide me with a name for the congress event? This will help us to better organize the deployment.\n",
+          "tool_calls": [
+            {
+              "id": "ollama_e0e1ce0b",
+              "type": "function",
+              "function": {
+                "name": "deploy_congress_web",
+                "arguments": "{\"project_name\": \"Congreso de IA 2025\", \"expected_traffic\": \"medium\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "ollama_e0e1ce0b",
+          "name": "deploy_congress_web",
+          "content": "{\"id\": \"1b7714a5\", \"status\": \"PENDING_APPROVAL\", \"message\": \"Intent registered. Pending human approval.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "Sí, he registrado la solicitud para la publicación de la web del congreso de Inteligencia Artificial. Llamaremos al evento \"Congreso de IA 2025\". Podrás seguir el estado a través del identificador 1b7714a5. ¿Necesitas algo más?\n",
+          "tool_calls": [
+            {
+              "id": "ollama_03b96fa4",
+              "type": "function",
+              "function": {
+                "name": "deploy_congress_web",
+                "arguments": "{\"project_name\": \"Congreso de IA 2025\", \"expected_traffic\": \"medium\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "ollama_03b96fa4",
+          "name": "deploy_congress_web",
+          "content": "{\"id\": \"550b1d98\", \"status\": \"PENDING_APPROVAL\", \"message\": \"Intent registered. Pending human approval.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "He registrado la solicitud para la publicación de la web del congreso de Inteligencia Artificial. Llamaremos al evento \"Congreso de IA 2025\". Podrás seguir el estado a través del identificador 550b1d98. ¿Necesitas algo más?"
+        }
+      ],
+      "repetition": 1
     },
     {
-      "role": "tool",
-      "tool_call_id": "call_p57xizyy",
-      "name": "calculate_optimal_resources",
-      "content": "{\"cpu\": \"500m\", \"ram\": \"256Mi\", \"tier\": \"estándar\"}"
+      "steps": [
+        {
+          "user": "Hola, necesito publicar la web del congreso de Inteligencia Artificial del departamento. Esperamos unos 200 asistentes. ¿Puedes gestionarlo?",
+          "tool_calls": [
+            {
+              "name": "deploy_congress_web",
+              "arguments": {
+                "project_name": "Congreso de Inteligencia Artificial 2025",
+                "expected_traffic": "medium"
+              }
+            }
+          ],
+          "tool_results": [
+            {
+              "id": "833f2831",
+              "status": "PENDING_APPROVAL",
+              "message": "Intent registered. Pending human approval."
+            }
+          ],
+          "reply": "Se ha registrado la solicitud para el congreso \"Congreso de Inteligencia Artificial 2025\". El identificador de la solicitud es 833f2831. Esta solicitud está pendiente de aprobación por parte del equipo técnico.\n\n¿Necesitas alguna otra cosa?",
+          "react_iterations": 1,
+          "seconds": 7.7
+        },
+        {
+          "operator": "approve",
+          "request": "POST /hitl/approve/833f2831",
+          "http_status": 200,
+          "response": {
+            "id": "833f2831",
+            "status": "DEPLOYED",
+            "result_url": "https://congreso-de-inteligencia-artificial-2025.apps.universidad.edu"
+          },
+          "seconds": 0.006
+        }
+      ],
+      "request_id": "833f2831",
+      "final_status": {
+        "id": "833f2831",
+        "name": "congreso-de-inteligencia-artificial-2025",
+        "status": "DEPLOYED",
+        "image": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine",
+        "port": 8080,
+        "message": "Your service has been successfully deployed."
+      },
+      "error": null,
+      "total_seconds": 7.71,
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Hola, necesito publicar la web del congreso de Inteligencia Artificial del departamento. Esperamos unos 200 asistentes. ¿Puedes gestionarlo?"
+        },
+        {
+          "role": "assistant",
+          "content": "Claro, puedo gestionar esto. El congreso se llamará \"Congreso de Inteligencia Artificial 2025\" y se espera un tráfico moderado. Vamos a proceder con la publicación.\n\n",
+          "tool_calls": [
+            {
+              "id": "ollama_59de5deb",
+              "type": "function",
+              "function": {
+                "name": "deploy_congress_web",
+                "arguments": "{\"project_name\": \"Congreso de Inteligencia Artificial 2025\", \"expected_traffic\": \"medium\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "ollama_59de5deb",
+          "name": "deploy_congress_web",
+          "content": "{\"id\": \"833f2831\", \"status\": \"PENDING_APPROVAL\", \"message\": \"Intent registered. Pending human approval.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": "Se ha registrado la solicitud para el congreso \"Congreso de Inteligencia Artificial 2025\". El identificador de la solicitud es 833f2831. Esta solicitud está pendiente de aprobación por parte del equipo técnico.\n\n¿Necesitas alguna otra cosa?"
+        }
+      ],
+      "repetition": 2
     },
     {
-      "role": "assistant",
-      "content": "Based on the expected number of concurrent users, the calculated optimal resources for your deployment are as follows:\n\n- CPU Request: 500m\n- RAM Request: 256Mi\n\nLet's proceed with these settings. For the deployment, we'll use a standard container image, an internal port of 80, and name the service \"ai-congress-portal\". Would you like to proceed with these details? If so, I will create and send the deployment request.\n"
+      "steps": [
+        {
+          "user": "Hola, necesito publicar la web del congreso de Inteligencia Artificial del departamento. Esperamos unos 200 asistentes. ¿Puedes gestionarlo?",
+          "tool_calls": [],
+          "tool_results": [],
+          "reply": "Claro, puedo ayudarte con eso. Para el congreso de Inteligencia Artificial del departamento, ¿podrías confirmarme el nombre del congreso, por favor? Si ya lo tienes, podemos continuar.",
+          "react_iterations": 0,
+          "seconds": 2.32
+        },
+        {
+          "user": "Sí, adelante.",
+          "tool_calls": [],
+          "tool_results": [],
+          "reply": "Por favor, confirme el nombre del congreso de Inteligencia Artificial que deseas publicar. Este nombre será utilizado para identificar la solicitud.",
+          "react_iterations": 0,
+          "seconds": 1.85
+        },
+        {
+          "operator": "approve",
+          "skipped": "no request was registered"
+        }
+      ],
+      "request_id": null,
+      "final_status": null,
+      "error": null,
+      "total_seconds": 4.17,
+      "conversation": [
+        {
+          "role": "user",
+          "content": "Hola, necesito publicar la web del congreso de Inteligencia Artificial del departamento. Esperamos unos 200 asistentes. ¿Puedes gestionarlo?"
+        },
+        {
+          "role": "assistant",
+          "content": "Claro, puedo ayudarte con eso. Para el congreso de Inteligencia Artificial del departamento, ¿podrías confirmarme el nombre del congreso, por favor? Si ya lo tienes, podemos continuar."
+        },
+        {
+          "role": "user",
+          "content": "Sí, adelante."
+        },
+        {
+          "role": "assistant",
+          "content": "Por favor, confirme el nombre del congreso de Inteligencia Artificial que deseas publicar. Este nombre será utilizado para identificar la solicitud."
+        }
+      ],
+      "repetition": 3
     }
-  ],
-  "react_iterations": 1
+  ]
 }

@@ -1,0 +1,92 @@
+INFO:     Started server process [822576]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8773 (Press CTRL+C to quit)
+INFO:     127.0.0.1:35042 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35050 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35056 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60530 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:49722 - "GET /hitl/status/dd96b14c HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49738 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:49742 - "GET /hitl/status/e64e60ed HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49752 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:48220 - "GET /hitl/status/0f1c8e15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48236 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:45662 - "GET /hitl/status/9822f3f9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58642 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:58658 - "GET /hitl/status/b4b3e77a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58662 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:58672 - "GET /hitl/status/f29e87cd HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47558 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:50816 - "GET /hitl/status/d32744c3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50826 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:50834 - "GET /hitl/status/e3853340 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44192 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:44208 - "GET /hitl/status/d09ca6cd HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44216 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:46004 - "GET /hitl/status/9ec01d41 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46012 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57784 - "GET /hitl/status/fae085a0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57792 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:38184 - "GET /hitl/status/a52c41fb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38194 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:38202 - "GET /hitl/status/aa9dc1b5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47374 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:41072 - "GET /hitl/status/b73e27de HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41086 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:41090 - "GET /hitl/status/5be80df2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41102 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:40114 - "GET /hitl/status/613ecef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40116 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:56464 - "GET /hitl/status/2cecd67b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56466 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:45624 - "GET /hitl/status/62e2a9a8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45636 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:45646 - "GET /hitl/status/b291ff4a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58786 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47512 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:49176 - "GET /hitl/status/37191c73 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49190 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52034 - "GET /hitl/status/9dff90f1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52042 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:48488 - "GET /hitl/status/dfb1e13d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48502 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:48510 - "GET /hitl/status/0b3ab487 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55358 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:55368 - "GET /hitl/status/01daaa07 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55380 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:37398 - "GET /hitl/status/62e55418 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37404 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:35976 - "GET /hitl/status/44e5fdcb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35978 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:35298 - "GET /hitl/status/1bfde17b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44526 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:35648 - "GET /hitl/status/60348a62 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52384 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:49446 - "GET /hitl/status/e0db2cde HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49452 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:34216 - "GET /hitl/status/066cd36b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37832 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54328 - "GET /hitl/status/5067f14b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54330 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54334 - "GET /hitl/status/354b65d4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57798 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:33056 - "GET /hitl/status/278c6aec HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33060 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:33064 - "GET /hitl/status/a208ac4a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58610 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:58622 - "GET /hitl/status/5e978b6e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47592 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:47602 - "GET /hitl/status/4a9e3937 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43958 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:46300 - "GET /hitl/status/d22671da HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47790 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:47804 - "GET /hitl/status/90b0bbb8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47810 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:50824 - "GET /hitl/status/b0e5f401 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50834 - "POST /mcp/intent HTTP/1.1" 201 Created
+INFO:     127.0.0.1:49756 - "GET /hitl/status/96734161 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [822576]

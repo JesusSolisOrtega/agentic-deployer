@@ -4,11 +4,15 @@ REST API — Infrastructure layer (HTTP input adapter).
 Exposes the endpoints connecting:
   • The MCP Agent  →  POST /mcp/intent
   • The HITL Panel →  GET  /hitl/pending
-  • The HITL Panel →  POST /hitl/approve/{id}
+  • The HITL Panel →  POST /hitl/approve/{id}, POST /hitl/reject/{id}, GET /hitl/stats
+  • The researcher  →  GET  /hitl/status/{id}
 """
 
 from __future__ import annotations
 
+import os
+import threading
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -19,7 +23,7 @@ from pydantic import BaseModel
 
 from app.application.use_cases import ProcessDeploymentUseCase
 from app.domain.exceptions import SecurityViolationError
-from app.domain.models import DeploymentIntent, DeploymentRecord, DeploymentStatus
+from app.domain.models import DeploymentAction, DeploymentIntent, DeploymentRecord, DeploymentStatus
 from app.infrastructure.fake_k8s_adapter import FakeK8sAdapter
 from app.infrastructure.repository import SQLiteDeploymentRepository
 
@@ -53,9 +57,14 @@ def root_redirect() -> RedirectResponse:
     return RedirectResponse(url="/frontend/")
 
 # Dependency injection (manual, no DI framework — prototype)
-repository = SQLiteDeploymentRepository()
+repository = SQLiteDeploymentRepository(os.getenv("DATABASE_PATH", "agentic_deployer.db"))
 use_case = ProcessDeploymentUseCase(repository=repository)
 k8s_adapter = FakeK8sAdapter()
+
+# FSM transitions are read-check-write sequences over the repository. FastAPI runs sync
+# endpoints in a thread pool, so without serialization two concurrent approvals of the
+# same request could both observe PENDING_APPROVAL and deploy twice.
+_transition_lock = threading.Lock()
 
 
 # ---------------------------------------------------------------------------
@@ -92,6 +101,12 @@ class StatusResponse(BaseModel):
     image: str
     port: int
     message: str
+
+
+class StatsResponse(BaseModel):
+    pending: int
+    approved_today: int
+    rejected_today: int
 
 
 # ---------------------------------------------------------------------------
@@ -145,6 +160,30 @@ def list_pending() -> list[DeploymentRecord]:
     ]
 
 
+# Statuses reached only after the operator approved the request.
+_APPROVED_STATUSES = ("APPROVED", "DEPLOYED", "DELETED", "FAILED")
+
+
+@app.get(
+    "/hitl/stats",
+    response_model=StatsResponse,
+    summary="Dashboard counters: pending queue and today's decisions",
+    tags=["HITL"],
+)
+def get_stats() -> StatsResponse:
+    """Counters for the operator dashboard; "today" starts at the server's local midnight."""
+    midnight = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+    today = repository.count_by_status_since(midnight)
+    pending = sum(
+        1 for record in repository.get_all() if record.status == DeploymentStatus.PENDING_APPROVAL
+    )
+    return StatsResponse(
+        pending=pending,
+        approved_today=sum(today.get(status, 0) for status in _APPROVED_STATUSES),
+        rejected_today=today.get("REJECTED", 0),
+    )
+
+
 @app.post(
     "/hitl/approve/{deployment_id}",
     response_model=ApproveResponse,
@@ -157,29 +196,34 @@ def approve_deployment(deployment_id: str) -> ApproveResponse:
 
     Returns the (mock) URL of the deployed service.
     """
-    record = repository.get(deployment_id)
+    with _transition_lock:
+        record = repository.get(deployment_id)
 
-    if record is None:
-        raise HTTPException(status_code=404, detail=f"Deployment '{deployment_id}' not found")
+        if record is None:
+            raise HTTPException(status_code=404, detail=f"Deployment '{deployment_id}' not found")
 
-    if record.status != DeploymentStatus.PENDING_APPROVAL:
-        raise HTTPException(
-            status_code=409,
-            detail=f"Deployment '{deployment_id}' is not pending (current status: {record.status.value})",
-        )
+        if record.status != DeploymentStatus.PENDING_APPROVAL:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Deployment '{deployment_id}' is not pending (current status: {record.status.value})",
+            )
 
-    # Approve and deploy
-    record.status = DeploymentStatus.APPROVED
-    try:
-        result_url = k8s_adapter.deploy(record.intent)
-        record.result_url = result_url
-        record.status = DeploymentStatus.DEPLOYED
-    except Exception as exc:
-        record.status = DeploymentStatus.FAILED
+        # Approve and execute: CREATE ends in DEPLOYED, DELETE ends in DELETED
+        record.status = DeploymentStatus.APPROVED
+        try:
+            result_url = k8s_adapter.deploy(record.intent)
+            record.result_url = result_url
+            record.status = (
+                DeploymentStatus.DELETED
+                if record.intent.action == DeploymentAction.DELETE
+                else DeploymentStatus.DEPLOYED
+            )
+        except Exception as exc:
+            record.status = DeploymentStatus.FAILED
+            repository.save(record)
+            raise HTTPException(status_code=500, detail=f"Deployment error: {exc}") from exc
+
         repository.save(record)
-        raise HTTPException(status_code=500, detail=f"Deployment error: {exc}") from exc
-
-    repository.save(record)
 
     return ApproveResponse(
         id=record.id,
@@ -201,19 +245,20 @@ def reject_deployment(deployment_id: str) -> RejectResponse:
     This is a terminal state in the FSM: the deployment is permanently
     cancelled and preserved in the store for audit purposes only.
     """
-    record = repository.get(deployment_id)
+    with _transition_lock:
+        record = repository.get(deployment_id)
 
-    if record is None:
-        raise HTTPException(status_code=404, detail=f"Deployment '{deployment_id}' not found")
+        if record is None:
+            raise HTTPException(status_code=404, detail=f"Deployment '{deployment_id}' not found")
 
-    if record.status != DeploymentStatus.PENDING_APPROVAL:
-        raise HTTPException(
-            status_code=409,
-            detail=f"Deployment '{deployment_id}' is not pending (current status: {record.status.value})",
-        )
+        if record.status != DeploymentStatus.PENDING_APPROVAL:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Deployment '{deployment_id}' is not pending (current status: {record.status.value})",
+            )
 
-    record.status = DeploymentStatus.REJECTED
-    repository.save(record)
+        record.status = DeploymentStatus.REJECTED
+        repository.save(record)
 
     return RejectResponse(
         id=record.id,
@@ -246,6 +291,7 @@ def get_deployment_status(deployment_id: str) -> StatusResponse:
       APPROVED          →  approved, deployment in progress
       DEPLOYED          →  deployment complete
       REJECTED          →  technician rejected the request
+      DELETED           →  decommissioning approved and executed
       FAILED            →  deployment attempted but failed
     """
     record = repository.get(deployment_id)
@@ -259,9 +305,10 @@ def get_deployment_status(deployment_id: str) -> StatusResponse:
     status_messages = {
         "PENDING_APPROVAL": "Your request is queued and awaiting review by the SIC technician.",
         "APPROVED": "The SIC technician has approved your request. Deployment is in progress.",
-        "DEPLOYED": "Your service has been successfully deployed. ",
+        "DEPLOYED": "Your service has been successfully deployed.",
         "REJECTED": "The SIC technician has rejected this request. Please contact the SIC for details.",
-        "FAILED": "Deployment was approved but encountered a technical error. The SIC team has been notified.",
+        "FAILED": "Deployment was approved but failed. Contact the SIC quoting this request ID.",
+        "DELETED": "The SIC technician has approved the decommissioning. The service has been removed.",
     }
 
     return StatusResponse(

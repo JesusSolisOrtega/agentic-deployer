@@ -3,36 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HITL — Panel de Operaciones</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="color-scheme" content="dark">
+  <title>HITL — Panel de operaciones</title>
+  <!-- No external resources: the operator console must work offline and send nothing to third parties. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%235a52e0'/%3E%3C/svg%3E">
   <style>
     /* ------------------------------------------------------------------ */
-    /* Design tokens                                                      */
+    /* Design tokens (text colours meet WCAG AA, 4.5:1, on the surfaces)  */
     /* ------------------------------------------------------------------ */
     :root {
       --bg-primary:    #0f1117;
       --bg-surface:    #1a1d27;
       --bg-card:       #222632;
-      --bg-hover:      #2a2f3e;
+      --bg-hover:      #262a38;
       --border:        #2e3348;
       --text-primary:  #e4e6ef;
-      --text-secondary:#8b8fa7;
-      --text-muted:    #5c6078;
-      --accent:        #6c63ff;
-      --accent-hover:  #7e77ff;
+      --text-secondary:#a3a8c3;
+      --text-muted:    #8a93b8;
+      --accent:        #5a52e0;
+      --accent-hover:  #4c44cc;
+      --accent-text:   #9d97ff;
       --accent-glow:   rgba(108, 99, 255, 0.25);
       --green:         #22c55e;
       --green-bg:      rgba(34, 197, 94, 0.12);
-      --green-border:  rgba(34, 197, 94, 0.25);
+      --green-border:  rgba(34, 197, 94, 0.30);
       --amber:         #f59e0b;
       --amber-bg:      rgba(245, 158, 11, 0.12);
-      --amber-border:  rgba(245, 158, 11, 0.25);
-      --red:           #ef4444;
-      --red-bg:        rgba(239, 68, 68, 0.10);
+      --amber-border:  rgba(245, 158, 11, 0.30);
+      --red:           #f87171;
+      --red-solid:     #dc2626;
+      --red-solid-hover:#b91c1c;
+      --red-bg:        rgba(239, 68, 68, 0.12);
+      --red-border:    rgba(239, 68, 68, 0.40);
       --radius:        10px;
       --shadow:        0 4px 24px rgba(0,0,0,0.35);
-      --transition:    all 0.2s ease;
+      --transition:    background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+      --font:          system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono:          ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
 
     /* ------------------------------------------------------------------ */
@@ -41,28 +48,49 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: var(--font);
       background: var(--bg-primary);
       color: var(--text-primary);
       min-height: 100vh;
-      line-height: 1.6;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    code, .mono { font-family: var(--mono); }
 
     /* ------------------------------------------------------------------ */
     /* Layout                                                             */
     /* ------------------------------------------------------------------ */
     .shell {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 24px 16px;
+      padding: 28px 20px 40px;
     }
 
     /* ------------------------------------------------------------------ */
     /* Header                                                             */
     /* ------------------------------------------------------------------ */
     .header {
-      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
     }
 
     .header__badge {
@@ -96,41 +124,47 @@
     }
 
     .header h1 {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 700;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.4px;
       margin-bottom: 4px;
     }
 
     .header p {
       color: var(--text-secondary);
       font-size: 13px;
+      max-width: 640px;
+    }
+
+    .header__sync {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* ------------------------------------------------------------------ */
     /* Stats bar                                                          */
     /* ------------------------------------------------------------------ */
     .stats {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
+      margin-bottom: 16px;
     }
 
     .stat-card {
-      flex: 1;
-      min-width: 120px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 14px;
-      transition: var(--transition);
+      padding: 12px 16px;
     }
 
-    .stat-card:hover { border-color: var(--accent); }
+    .stat-card--pending { border-left: 3px solid var(--amber); }
 
     .stat-card__label {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.8px;
@@ -139,27 +173,64 @@
     }
 
     .stat-card__value {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 700;
       color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
     }
 
+    .stat-card__value--status { font-size: 15px; padding-top: 6px; color: var(--text-muted); }
+
     /* ------------------------------------------------------------------ */
-    /* Table                                                              */
+    /* Offline banner                                                     */
     /* ------------------------------------------------------------------ */
-    .table-wrap {
+    .banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--text-primary);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .banner.visible { display: flex; }
+    .banner strong { color: var(--red); }
+
+    /* ------------------------------------------------------------------ */
+    /* Queue panel and table                                              */
+    /* ------------------------------------------------------------------ */
+    .panel {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      overflow-x: auto;
       box-shadow: var(--shadow);
+      overflow: hidden;
     }
+
+    .panel__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel__head h2 { font-size: 15px; font-weight: 600; }
+    .panel__head p { font-size: 12px; color: var(--text-muted); }
+
+    .table-wrap { overflow-x: auto; }
+    .table-wrap.stale { opacity: 0.55; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
-      min-width: 680px;
+      font-size: 13px;
     }
 
     thead th {
@@ -182,29 +253,84 @@
 
     tbody tr:last-child { border-bottom: none; }
     tbody tr:hover { background: var(--bg-hover); }
+    tbody tr.is-new { box-shadow: inset 3px 0 0 var(--accent-text); }
 
     tbody td {
-      padding: 10px 12px;
+      padding: 12px;
       vertical-align: middle;
-      white-space: nowrap;
     }
 
     .cell-id {
-      font-family: 'Courier New', monospace;
+      font-family: var(--mono);
       font-size: 12px;
-      color: var(--accent);
+      color: var(--accent-text);
       font-weight: 600;
-    }
-
-    .cell-image {
-      font-family: 'Courier New', monospace;
-      font-size: 11px;
-      color: var(--text-secondary);
-      max-width: 180px;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    .cell-name {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .cell-image { min-width: 200px; max-width: 300px; }
+
+    .image__registry {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .image__registry--internal {
+      color: var(--green);
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .image__ref {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .image__tag { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+
+    .cell-port { font-family: var(--mono); white-space: nowrap; }
+
+    .resources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      min-width: 150px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .chip__label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+    .chip__value { font-family: var(--mono); }
+
+    .chip--storage { border-color: var(--amber-border); background: var(--amber-bg); }
+    .chip--storage .chip__label { color: var(--amber); }
+
+    .muted { color: var(--text-muted); }
 
     /* ------------------------------------------------------------------ */
     /* Status badges                                                      */
@@ -215,113 +341,66 @@
       gap: 5px;
       font-size: 11px;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
-    .badge--pending {
-      color: var(--amber);
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-    }
-
-    .badge--deployed {
-      color: var(--green);
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-    }
+    .badge--pending { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-border); }
+    .badge--create  { color: var(--green); background: var(--green-bg); border: 1px solid var(--green-border); }
+    .badge--delete  { color: var(--red);   background: var(--red-bg);   border: 1px solid var(--red-border); }
 
     /* ------------------------------------------------------------------ */
     /* Buttons                                                            */
     /* ------------------------------------------------------------------ */
+    .actions { display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 6px;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 6px 12px;
-      border: none;
+      padding: 7px 12px;
+      border: 1px solid transparent;
       border-radius: 6px;
       cursor: pointer;
       transition: var(--transition);
       white-space: nowrap;
     }
 
-    .btn--approve {
-      background: var(--accent);
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    .btn--approve { background: var(--accent); color: #fff; box-shadow: 0 2px 12px var(--accent-glow); }
+    .btn--approve:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn--delete { background: var(--red-solid); color: #fff; }
+    .btn--delete:hover:not(:disabled) { background: var(--red-solid-hover); }
+
+    .btn--reject { background: transparent; color: var(--red); border-color: var(--red-border); }
+    .btn--reject:hover:not(:disabled) { background: var(--red-bg); border-color: var(--red); }
+
+    .btn--ghost { background: transparent; color: var(--text-secondary); border-color: var(--border); }
+    .btn--ghost:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* Second step of a terminal decision: the button asks for confirmation. */
+    .btn.is-confirming {
+      background: var(--red-solid);
+      border-color: var(--red-solid);
       color: #fff;
-      box-shadow: 0 2px 12px var(--accent-glow);
+      animation: nudge 0.25s ease;
     }
 
-    .btn--approve:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 20px var(--accent-glow);
-    }
-
-    .btn--approve:active { transform: translateY(0); }
-
-    .btn--approve:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    .btn--delete {
-      background: var(--red);
-      color: #fff;
-      box-shadow: 0 2px 12px var(--red-bg);
-    }
-
-    .btn--delete:hover {
-      background: #dc2626;
-      transform: translateY(-1px);
-    }
-
-    .btn--delete:active { transform: translateY(0); }
-
-    .btn--delete:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    .btn--reject {
-      background: transparent;
-      color: var(--red);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-
-    .btn--reject:hover {
-      background: var(--red-bg);
-      border-color: var(--red);
-      transform: translateY(-1px);
-    }
-
-    .btn--reject:active { transform: translateY(0); }
-
-    .btn--reject:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .badge--create {
-      color: var(--green);
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-    }
-
-    .badge--delete {
-      color: var(--red);
-      background: var(--red-bg);
-      border: 1px solid rgba(239, 68, 68, 0.25);
+    @keyframes nudge {
+      0%, 100% { transform: translateX(0); }
+      30% { transform: translateX(-2px); }
+      70% { transform: translateX(2px); }
     }
 
     /* ------------------------------------------------------------------ */
@@ -331,10 +410,11 @@
       position: fixed;
       bottom: 28px;
       right: 28px;
+      max-width: min(460px, calc(100vw - 32px));
       background: var(--bg-card);
       border: 1px solid var(--green-border);
       color: var(--text-primary);
-      padding: 16px 24px;
+      padding: 14px 20px;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       font-size: 13px;
@@ -344,18 +424,18 @@
       gap: 10px;
       transform: translateY(120%);
       opacity: 0;
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
       z-index: 1000;
+      overflow-wrap: anywhere;
     }
 
-    .toast.visible {
-      transform: translateY(0);
-      opacity: 1;
-    }
+    .toast.visible { transform: translateY(0); opacity: 1; }
+    .toast.toast--error { border-color: var(--red-border); }
 
     .toast__icon {
       width: 22px;
       height: 22px;
+      color: var(--green);
       background: var(--green-bg);
       border: 1px solid var(--green-border);
       border-radius: 50%;
@@ -366,51 +446,75 @@
       flex-shrink: 0;
     }
 
+    .toast--error .toast__icon { color: var(--red); background: var(--red-bg); border-color: var(--red-border); }
+
     /* ------------------------------------------------------------------ */
-    /* Empty state                                                        */
+    /* Empty state and footer                                             */
     /* ------------------------------------------------------------------ */
     .empty-state {
       text-align: center;
-      padding: 56px 24px;
+      padding: 52px 24px;
       color: var(--text-muted);
     }
 
-    .empty-state__icon {
-      font-size: 36px;
-      margin-bottom: 12px;
-      opacity: 0.5;
-    }
+    .empty-state__icon { font-size: 34px; margin-bottom: 10px; opacity: 0.6; }
+    .empty-state p { font-size: 14px; }
+    .empty-state small { display: block; margin-top: 4px; font-size: 12px; }
 
-    .empty-state p {
-      font-size: 14px;
+    .footnote {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* ------------------------------------------------------------------ */
-    /* Fade-in animation                                                  */
+    /* Animations                                                         */
     /* ------------------------------------------------------------------ */
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    .fade-in {
-      animation: fadeIn 0.3s ease forwards;
-    }
+    .fade-in { animation: fadeIn 0.3s ease both; }
 
-    /* ------------------------------------------------------------------ */
-    /* Spinner                                                            */
-    /* ------------------------------------------------------------------ */
     .spinner {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border: 2px solid rgba(255,255,255,0.25);
-      border-top-color: #fff;
+      border-top-color: currentColor;
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
       display: inline-block;
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Narrow screens: each request becomes a card                        */
+    /* ------------------------------------------------------------------ */
+    @media (max-width: 900px) {
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      table, tbody, tr, td { display: block; width: 100%; }
+      tbody tr { padding: 10px 14px; }
+      tbody td { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding: 6px 0; border: none; }
+      tbody td > * { justify-self: start; min-width: 0; }
+      .cell-name { white-space: normal; overflow-wrap: anywhere; }
+      .actions { flex-wrap: wrap; }
+      tbody td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        padding-top: 2px;
+      }
+      .cell-image { max-width: none; }
+    }
   </style>
 </head>
 <body>
@@ -418,14 +522,20 @@
 <div class="shell">
   <!-- Header ---------------------------------------------------------- -->
   <header class="header">
-    <div class="header__badge">Human-in-the-Loop</div>
-    <h1>Panel de Operaciones</h1>
-    <p>Middleware Orquestador de Despliegues — Aprobación manual de intenciones MCP</p>
+    <div>
+      <div class="header__badge">Human-in-the-Loop</div>
+      <h1>Panel de operaciones</h1>
+      <p>Solicitudes de despliegue que el asistente ha registrado y que el validador ha aceptado. Ninguna llega al clúster sin tu aprobación.</p>
+    </div>
+    <div class="header__sync">
+      <span id="last-sync" aria-live="off">Sin datos todavía</span>
+      <button class="btn btn--ghost" id="refresh-btn" type="button" title="Consultar ahora la cola de solicitudes">↻ Actualizar</button>
+    </div>
   </header>
 
   <!-- Stats ----------------------------------------------------------- -->
-  <div class="stats">
-    <div class="stat-card">
+  <section class="stats" aria-label="Resumen">
+    <div class="stat-card stat-card--pending">
       <div class="stat-card__label">Pendientes</div>
       <div class="stat-card__value" id="stat-pending">—</div>
     </div>
@@ -438,40 +548,55 @@
       <div class="stat-card__value" id="stat-rejected">0</div>
     </div>
     <div class="stat-card">
-      <div class="stat-card__label">Estado API</div>
-      <div class="stat-card__value" id="stat-api" style="font-size:14px;color:var(--text-muted);">Conectando…</div>
+      <div class="stat-card__label">Estado de la API</div>
+      <div class="stat-card__value stat-card__value--status" id="stat-api" role="status">Conectando…</div>
     </div>
+  </section>
+
+  <div class="banner" id="offline-banner" role="alert">
+    <strong>Sin conexión con el backend.</strong>
+    <span>La cola puede estar desactualizada y las decisiones están desactivadas hasta que se recupere la conexión.</span>
   </div>
 
-  <!-- Table ----------------------------------------------------------- -->
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Servicio</th>
-          <th>Accion</th>
-          <th>Imagen</th>
-          <th>Puerto</th>
-          <th>CPU / RAM</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody id="deployments-body">
-        <!-- Rows injected by JS -->
-      </tbody>
-    </table>
-    <div class="empty-state" id="empty-state" style="display:none;">
-      <div class="empty-state__icon">📭</div>
-      <p>No hay despliegues pendientes de aprobación</p>
+  <!-- Queue ----------------------------------------------------------- -->
+  <section class="panel" aria-labelledby="queue-title">
+    <div class="panel__head">
+      <h2 id="queue-title">Cola de aprobación</h2>
+      <p>Revisa la imagen, el puerto y los recursos. Aprobar genera el manifiesto; rechazar es definitivo.</p>
     </div>
-  </div>
+    <div class="table-wrap" id="table-wrap">
+      <table>
+        <caption class="visually-hidden">Solicitudes pendientes de aprobación</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Servicio</th>
+            <th scope="col">Acción</th>
+            <th scope="col">Imagen</th>
+            <th scope="col">Puerto</th>
+            <th scope="col">Recursos</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Decisión</th>
+          </tr>
+        </thead>
+        <tbody id="deployments-body">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-state__icon" aria-hidden="true">📭</div>
+        <p>No hay solicitudes pendientes de aprobación</p>
+        <small>Las nuevas solicitudes aparecerán aquí automáticamente.</small>
+      </div>
+    </div>
+  </section>
+
+  <p class="footnote">Cada decisión queda registrada para auditoría. La cola se consulta cada 3 segundos mientras esta pestaña está visible.</p>
 </div>
 
 <!-- Toast ------------------------------------------------------------- -->
-<div class="toast" id="toast">
-  <span class="toast__icon">✓</span>
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast__icon" id="toast-icon" aria-hidden="true">✓</span>
   <span id="toast-message">Despliegue simulado con éxito</span>
 </div>
 
@@ -479,31 +604,165 @@
 <!-- JavaScript — Vanilla, zero frameworks                               -->
 <!-- ================================================================== -->
 <script>
-  const API_BASE = 'http://localhost:8000';
-  let approvedCount = 0;
+  // Served by the backend at /frontend/ → same origin; opened from file:// → local default.
+  const API_BASE = window.location.protocol.startsWith('http')
+    ? window.location.origin
+    : 'http://localhost:8000';
+  const POLL_INTERVAL_MS = 3000;
+  const CONFIRM_WINDOW_MS = 4000;      // time to confirm a terminal decision
+  const INTERNAL_REGISTRY = 'harbor.universidad.edu';
+
+  let actionInFlight = false;          // pauses re-rendering while an operator action is running
+  let online = true;
+  let lastSync = null;
+  let pollTimer = null;
+  let toastTimer = null;
+  const knownIds = new Set();          // rows already shown: only new ones are animated
 
   // ── Helpers ──────────────────────────────────────────────────────────
 
-  function showToast(message) {
+  // Every value in the table comes from an agent-generated intent: it is untrusted
+  // input and must never reach innerHTML unescaped (stored XSS → HITL bypass).
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(message, kind = 'success') {
     const toast = document.getElementById('toast');
-    const msgEl = document.getElementById('toast-message');
-    msgEl.textContent = message;
+    document.getElementById('toast-message').textContent = message;
+    document.getElementById('toast-icon').textContent = kind === 'error' ? '✕' : '✓';
+    toast.classList.toggle('toast--error', kind === 'error');
+    toast.setAttribute('role', kind === 'error' ? 'alert' : 'status');
     toast.classList.add('visible');
-    setTimeout(() => toast.classList.remove('visible'), 4000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('visible'), kind === 'error' ? 7000 : 4000);
   }
 
   function setApiStatus(ok) {
+    online = ok;
     const el = document.getElementById('stat-api');
-    if (ok) {
-      el.textContent = '● Online';
-      el.style.color = 'var(--green)';
-    } else {
-      el.textContent = '● Offline';
-      el.style.color = 'var(--red)';
+    const label = ok ? '● Online' : '● Offline';
+    if (el.textContent !== label) {   // only on changes, so screen readers do not repeat it
+      el.textContent = label;
+      el.style.color = ok ? 'var(--green)' : 'var(--red)';
+    }
+    document.getElementById('offline-banner').classList.toggle('visible', !ok);
+    document.getElementById('table-wrap').classList.toggle('stale', !ok);
+    document.querySelectorAll('#deployments-body button[data-action]').forEach(btn => {
+      if (!actionInFlight) btn.disabled = !ok;
+    });
+  }
+
+  function updateSyncLabel() {
+    const el = document.getElementById('last-sync');
+    if (!lastSync) return;
+    const seconds = Math.max(0, Math.round((Date.now() - lastSync) / 1000));
+    el.textContent = seconds < 2 ? 'Actualizado ahora' : `Actualizado hace ${seconds} s`;
+  }
+
+  async function readError(res) {
+    try {
+      const body = await res.json();
+      const detail = body.detail;
+      if (typeof detail === 'string') return detail;
+      if (detail && detail.message) return detail.message;
+    } catch (_) { /* non-JSON error body */ }
+    return `HTTP ${res.status}`;
+  }
+
+  // "harbor.universidad.edu/sic/wordpress:6.8.3" → registry, repository and tag, all escaped.
+  function renderImage(image) {
+    if (!image) return '<span class="muted">—</span>';
+    const ref = String(image);
+    const slash = ref.indexOf('/');
+    const hasRegistry = slash > 0 && /[.:]|^localhost$/.test(ref.slice(0, slash));
+    const registry = hasRegistry ? ref.slice(0, slash) : 'docker.io';
+    const rest = hasRegistry ? ref.slice(slash + 1) : ref;
+    const at = rest.lastIndexOf('@');
+    const colon = rest.lastIndexOf(':');
+    const split = at >= 0 ? at : colon;
+    const repo = split >= 0 ? rest.slice(0, split) : rest;
+    const tag = split >= 0 ? rest.slice(split) : '';
+    const internal = registry === INTERNAL_REGISTRY;
+    const label = internal ? 'Harbor SIC' : registry;
+    return `<div>
+      <span class="image__registry${internal ? ' image__registry--internal' : ''}">${escapeHtml(label)}</span>
+      <span class="image__ref" title="${escapeHtml(ref)}">${escapeHtml(repo)}<span class="image__tag">${escapeHtml(tag)}</span></span>
+    </div>`;
+  }
+
+  function chip(label, value, extra = '') {
+    return `<span class="chip ${extra}"><span class="chip__label">${label}</span><span class="chip__value">${escapeHtml(value)}</span></span>`;
+  }
+
+  function renderResources(intent) {
+    const parts = [];
+    if (intent.cpu) parts.push(chip('CPU', intent.cpu));
+    if (intent.ram) parts.push(chip('RAM', intent.ram));
+    if (intent.storage) parts.push(chip('Disco', intent.storage, 'chip--storage'));
+    return parts.length ? `<div class="resources">${parts.join('')}</div>` : '<span class="muted">—</span>';
+  }
+
+  // ── Counters (persisted in the backend, "today" = since local midnight) ──
+
+  async function loadStats() {
+    try {
+      const res = await fetch(`${API_BASE}/hitl/stats`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const stats = await res.json();
+      document.getElementById('stat-pending').textContent = stats.pending;
+      document.getElementById('stat-approved').textContent = stats.approved_today;
+      document.getElementById('stat-rejected').textContent = stats.rejected_today;
+    } catch (err) {
+      console.error('Error cargando estadísticas:', err);
     }
   }
 
-  // ── Fetch pending deployments ────────────────────────────────────────
+  // ── Pending queue ────────────────────────────────────────────────────
+
+  function renderRow(d, isNew) {
+    const intent = d.intent || {};
+    const isDelete = String(intent.action || 'CREATE').toUpperCase() === 'DELETE';
+    const id = escapeHtml(d.id);
+    const name = escapeHtml(intent.name);
+    const actionBadge = isDelete
+      ? '<span class="badge badge--delete">Baja</span>'
+      : '<span class="badge badge--create">Crear</span>';
+    const approveClass = isDelete ? 'btn btn--delete' : 'btn btn--approve';
+    const approveText = isDelete ? 'Aprobar baja' : 'Aprobar';
+    const none = '<span class="muted">—</span>';
+    // A deletion frees resources: the intent's default CPU/RAM mean nothing there.
+    const port = !isDelete && intent.internal_port ? escapeHtml(intent.internal_port) : none;
+    const resources = isDelete ? none : renderResources(intent);
+    const disabled = online ? '' : ' disabled';
+    return `
+        <tr class="${isNew ? 'fade-in is-new' : ''}" data-id="${id}">
+          <td class="cell-id" data-label="ID">${id}</td>
+          <td class="cell-name" data-label="Servicio">${name}</td>
+          <td data-label="Acción">${actionBadge}</td>
+          <td class="cell-image" data-label="Imagen">${renderImage(intent.image)}</td>
+          <td class="cell-port" data-label="Puerto">${port}</td>
+          <td data-label="Recursos">${resources}</td>
+          <td data-label="Estado"><span class="badge badge--pending">Pendiente</span></td>
+          <td data-label="Decisión">
+            <div class="actions">
+              <button type="button" class="${approveClass}" id="approve-btn-${id}"
+                data-action="approve" data-id="${id}" data-label="${approveText}"
+                data-confirm="${isDelete ? 'true' : 'false'}" data-confirm-text="Confirmar baja"
+                aria-label="${approveText} ${name}"${disabled}>${approveText}</button>
+              <button type="button" class="btn btn--reject" id="reject-btn-${id}"
+                data-action="reject" data-id="${id}" data-label="Rechazar"
+                data-confirm="true" data-confirm-text="Confirmar"
+                aria-label="Rechazar ${name}"${disabled}>Rechazar</button>
+            </div>
+          </td>
+        </tr>`;
+  }
 
   async function loadPending() {
     try {
@@ -511,11 +770,21 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
+      lastSync = Date.now();
+      updateSyncLabel();
       setApiStatus(true);
-      document.getElementById('stat-pending').textContent = data.length;
+      if (actionInFlight) return;   // do not destroy the buttons the operator is using
 
       const tbody = document.getElementById('deployments-body');
       const empty = document.getElementById('empty-state');
+
+      // Re-render only when the queue changed, so polling does not reset a pending
+      // confirmation or replay the animation every 3 s.
+      const signature = data.map(d => d.id).join(',');
+      const firstLoadDone = tbody.dataset.loaded === 'true';
+      tbody.dataset.loaded = 'true';
+      if (tbody.dataset.signature === signature) return;
+      tbody.dataset.signature = signature;
 
       if (data.length === 0) {
         tbody.innerHTML = '';
@@ -523,42 +792,10 @@
         return;
       }
 
+      // Rows present at the first load are not "new"; later arrivals are highlighted.
       empty.style.display = 'none';
-      tbody.innerHTML = data.map((d, i) => {
-        const action = (d.intent.action || 'CREATE').toUpperCase();
-        const isDelete = action === 'DELETE';
-        const actionBadge = isDelete
-          ? '<span class="badge badge--delete">Borrar</span>'
-          : '<span class="badge badge--create">Crear</span>';
-        const btnClass = isDelete ? 'btn btn--delete' : 'btn btn--approve';
-        const btnText = isDelete ? 'Aprobar Borrado' : 'Aprobar';
-        const imagen = d.intent.image || 'N/A';
-        const puerto = d.intent.internal_port || 'N/A';
-        return `
-        <tr class="fade-in" style="animation-delay:${i * 60}ms">
-          <td class="cell-id">${d.id}</td>
-          <td>${d.intent.name}</td>
-          <td>${actionBadge}</td>
-          <td class="cell-image" title="${imagen}">${imagen}</td>
-          <td>${puerto}</td>
-          <td>${d.intent.cpu} / ${d.intent.ram}</td>
-          <td><span class="badge badge--pending">Pendiente</span></td>
-          <td style="white-space:nowrap;">
-            <div style="display:inline-flex;gap:6px;align-items:center;">
-              <button
-                class="${btnClass}"
-                id="approve-btn-${d.id}"
-                onclick="approveDeployment('${d.id}', this)"
-              >${btnText}</button>
-              <button
-                class="btn btn--reject"
-                id="reject-btn-${d.id}"
-                onclick="rejectDeployment('${d.id}', this)"
-              >Rechazar</button>
-            </div>
-          </td>
-        </tr>`;
-      }).join('');
+      tbody.innerHTML = data.map(d => renderRow(d, firstLoadDone && !knownIds.has(String(d.id)))).join('');
+      data.forEach(d => knownIds.add(String(d.id)));
 
     } catch (err) {
       console.error('Error cargando pendientes:', err);
@@ -566,72 +803,108 @@
     }
   }
 
-  // ── Approve deployment ───────────────────────────────────────────────
+  async function refresh() {
+    await Promise.all([loadPending(), loadStats()]);
+  }
+
+  function invalidateTable() {
+    delete document.getElementById('deployments-body').dataset.signature;
+  }
+
+  // Polling with setTimeout (no overlapping requests), paused while the tab is hidden.
+  function schedulePoll() {
+    clearTimeout(pollTimer);
+    if (document.visibilityState === 'hidden') return;
+    pollTimer = setTimeout(async () => { await refresh(); schedulePoll(); }, POLL_INTERVAL_MS);
+  }
+
+  // ── Decisions ────────────────────────────────────────────────────────
+
+  // Terminal decisions (reject, approve a deletion) need a second click within a few seconds.
+  function needsConfirmation(btn) {
+    if (btn.dataset.confirm !== 'true') return false;
+    if (btn.classList.contains('is-confirming')) return false;
+    btn.classList.add('is-confirming');
+    btn.textContent = btn.dataset.confirmText;
+    btn.title = 'Decisión definitiva: pulsa de nuevo para confirmar';
+    btn._confirmTimer = setTimeout(() => {
+      btn.classList.remove('is-confirming');
+      btn.textContent = btn.dataset.label;
+      btn.removeAttribute('title');
+    }, CONFIRM_WINDOW_MS);
+    return true;
+  }
+
+  function lockRow(id, activeBtn, busyText) {
+    actionInFlight = true;
+    clearTimeout(activeBtn._confirmTimer);
+    document.querySelectorAll(`#deployments-body button[data-id="${CSS.escape(id)}"]`)
+      .forEach(b => { b.disabled = true; });
+    activeBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${busyText}`;
+  }
+
+  function finishAction() {
+    // Brief delay for visual feedback, then rebuild the table from the backend state.
+    setTimeout(() => { actionInFlight = false; invalidateTable(); refresh(); }, 600);
+  }
 
   async function approveDeployment(id, btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Desplegando…';
-
+    const isDelete = btn.classList.contains('btn--delete');
+    lockRow(id, btn, isDelete ? 'Dando de baja…' : 'Desplegando…');
     try {
-      const res = await fetch(`${API_BASE}/hitl/approve/${id}`, { method: 'POST' });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.detail || `HTTP ${res.status}`);
-      }
-
+      const res = await fetch(`${API_BASE}/hitl/approve/${encodeURIComponent(id)}`, { method: 'POST' });
+      if (!res.ok) throw new Error(await readError(res));
       const data = await res.json();
-
-      approvedCount++;
-      document.getElementById('stat-approved').textContent = approvedCount;
-
-      showToast(`Despliegue simulado con éxito → ${data.result_url}`);
-
-      // Reload table after brief delay for visual feedback
-      setTimeout(() => loadPending(), 600);
-
+      showToast(data.status === 'DELETED'
+        ? `Baja simulada con éxito: ${data.result_url}`
+        : `Despliegue simulado con éxito → ${data.result_url}`);
     } catch (err) {
       console.error('Error aprobando:', err);
-      btn.disabled = false;
-      btn.textContent = 'Reintentar';
-      showToast(`Error: ${err.message}`);
+      showToast(`No se pudo aprobar ${id}: ${err.message}`, 'error');
+    } finally {
+      finishAction();
     }
   }
 
-  // ── Reject deployment ────────────────────────────────────────────────
-
   async function rejectDeployment(id, btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>';
-    // Also disable the approve button for this row
-    const approveBtn = document.getElementById(`approve-btn-${id}`);
-    if (approveBtn) approveBtn.disabled = true;
-
+    lockRow(id, btn, 'Rechazando…');
     try {
-      const res = await fetch(`${API_BASE}/hitl/reject/${id}`, { method: 'POST' });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.detail || `HTTP ${res.status}`);
-      }
-
-      const rejectedEl = document.getElementById('stat-rejected');
-      if (rejectedEl) rejectedEl.textContent = parseInt(rejectedEl.textContent || '0') + 1;
-
+      const res = await fetch(`${API_BASE}/hitl/reject/${encodeURIComponent(id)}`, { method: 'POST' });
+      if (!res.ok) throw new Error(await readError(res));
       showToast(`Solicitud ${id} rechazada por el operador`);
-      setTimeout(() => loadPending(), 600);
-
     } catch (err) {
       console.error('Error rechazando:', err);
-      btn.disabled = false;
-      btn.textContent = 'Rechazar';
-      if (approveBtn) approveBtn.disabled = false;
-      showToast(`Error: ${err.message}`);
+      showToast(`No se pudo rechazar ${id}: ${err.message}`, 'error');
+    } finally {
+      finishAction();
     }
   }
 
   // ── Init ─────────────────────────────────────────────────────────────
 
   document.addEventListener('DOMContentLoaded', () => {
-    loadPending();
+    // Event delegation: ids travel in data-* attributes, never inside inline JS.
+    document.getElementById('deployments-body').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-action]');
+      if (!btn || btn.disabled || actionInFlight || !online) return;
+      if (needsConfirmation(btn)) return;
+      if (btn.dataset.action === 'approve') approveDeployment(btn.dataset.id, btn);
+      else if (btn.dataset.action === 'reject') rejectDeployment(btn.dataset.id, btn);
+    });
+
+    document.getElementById('refresh-btn').addEventListener('click', async () => {
+      invalidateTable();
+      await refresh();
+      schedulePoll();
+    });
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible') { await refresh(); }
+      schedulePoll();
+    });
+
+    setInterval(updateSyncLabel, 1000);
+    refresh().then(schedulePoll);
   });
 </script>
 

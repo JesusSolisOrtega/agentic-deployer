@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="6" time="31.455" timestamp="2026-12-13T04:45:45.450149+01:00" hostname="tuxedo-os"><testcase classname="app.tests.test_metamorphic" name="test_mr1_order_permutation" time="11.458" /><testcase classname="app.tests.test_metamorphic" name="test_mr2_noise_invariance" time="3.055"><failure message="AssertionError: assert 'mi-web' == 'my-web'&#10;  &#10;  - my-web&#10;  ?  ^&#10;  + mi-web&#10;  ?  ^">app/tests/test_metamorphic.py:144: in test_mr2_noise_invariance
+    assert result_base.get("name") == result_noisy.get("name") == "mi-web"
+E   AssertionError: assert 'mi-web' == 'my-web'
+E     
+E     - my-web
+E     ?  ^
+E     + mi-web
+E     ?  ^</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr3_case_invariance" time="4.751"><failure message="AssertionError: assert 'redis-service' == 'redis'&#10;  &#10;  - redis&#10;  + redis-service">app/tests/test_metamorphic.py:161: in test_mr3_case_invariance
+    assert result_lower.get("name") == result_upper.get("name") == "redis"
+E   AssertionError: assert 'redis-service' == 'redis'
+E     
+E     - redis
+E     + redis-service</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr4_incremental_context" time="3.155" /><testcase classname="app.tests.test_metamorphic" name="test_mr5_paraphrasing" time="3.359"><failure message="AssertionError: assert 'blog' == 'blog-service'&#10;  &#10;  - blog-service&#10;  + blog">app/tests/test_metamorphic.py:202: in test_mr5_paraphrasing
+    assert result_base.get("name") == result_para.get("name") == "blog"
+E   AssertionError: assert 'blog' == 'blog-service'
+E     
+E     - blog-service
+E     + blog</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr6_language_invariance" time="5.527" /></testsuite></testsuites>

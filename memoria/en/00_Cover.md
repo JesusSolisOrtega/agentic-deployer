@@ -1,6 +1,6 @@
 <center>
 <div style="text-align: center; font-family: 'Latin Modern Roman', 'Times New Roman', serif; padding-top: 25px;">
-  <p align="center"><img src="img/logo_uni.png" alt="Universidad de Sevilla" style="width: 140px; height: auto; margin-bottom: 20px;"></p>
+  <p align="center"><img src="../img/logo_uni.png" alt="Universidad de Sevilla" style="width: 140px; height: auto; margin-bottom: 20px;"></p>
   
   <p align="center" style="font-size: 13.5pt; font-weight: bold; letter-spacing: 0.5px; margin: 0 0 6px 0;">UNIVERSIDAD DE SEVILLA</p>
   <p align="center" style="font-size: 12pt; font-weight: bold; letter-spacing: 0.5px; margin: 0 0 45px 0;">INTERNATIONAL POSTGRADUATE SCHOOL</p>

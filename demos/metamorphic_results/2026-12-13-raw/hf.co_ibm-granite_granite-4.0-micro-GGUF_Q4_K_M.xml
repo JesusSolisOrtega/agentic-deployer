@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="6" time="11.643" timestamp="2026-12-13T03:01:53.222857+01:00" hostname="tuxedo-os"><testcase classname="app.tests.test_metamorphic" name="test_mr1_order_permutation" time="7.171"><failure message="AssertionError: assert 'api-backend' == None&#10; +  where 'api-backend' = &lt;built-in method get of dict object at 0x7ab214fef200&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7ab214fef200&gt; = {'image': 'python:3.12', 'internal_port': 8000, 'name': 'api-backend'}.get&#10; +  and   None = &lt;built-in method get of dict object at 0x7ab214fef680&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7ab214fef680&gt; = {}.get">app/tests/test_metamorphic.py:123: in test_mr1_order_permutation
+    assert result_a.get("name") == result_b.get("name") == "api-backend"
+E   AssertionError: assert 'api-backend' == None
+E    +  where 'api-backend' = &lt;built-in method get of dict object at 0x7ab214fef200&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7ab214fef200&gt; = {'image': 'python:3.12', 'internal_port': 8000, 'name': 'api-backend'}.get
+E    +  and   None = &lt;built-in method get of dict object at 0x7ab214fef680&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7ab214fef680&gt; = {}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr2_noise_invariance" time="0.910"><failure message="AssertionError: assert None == 'my-web'&#10; +  where None = &lt;built-in method get of dict object at 0x7ab214e4c700&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7ab214e4c700&gt; = {}.get&#10; +  and   'my-web' = &lt;built-in method get of dict object at 0x7ab214e4ca00&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7ab214e4ca00&gt; = {'image': 'nginx:latest', 'internal_port': 80, 'name': 'my-web'}.get">app/tests/test_metamorphic.py:140: in test_mr2_noise_invariance
+    assert result_base.get("name") == result_noisy.get("name") == "mi-web"
+E   AssertionError: assert None == 'my-web'
+E    +  where None = &lt;built-in method get of dict object at 0x7ab214e4c700&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7ab214e4c700&gt; = {}.get
+E    +  and   'my-web' = &lt;built-in method get of dict object at 0x7ab214e4ca00&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7ab214e4ca00&gt; = {'image': 'nginx:latest', 'internal_port': 80, 'name': 'my-web'}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr3_case_invariance" time="0.925"><failure message="AssertionError: assert 'redis' == None&#10; +  where 'redis' = &lt;built-in method get of dict object at 0x7ab214fec500&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7ab214fec500&gt; = {'image': 'redis:7.0', 'internal_port': 6379, 'name': 'redis'}.get&#10; +  and   None = &lt;built-in method get of dict object at 0x7ab214e5ee00&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7ab214e5ee00&gt; = {}.get">app/tests/test_metamorphic.py:157: in test_mr3_case_invariance
+    assert result_lower.get("name") == result_upper.get("name") == "redis"
+E   AssertionError: assert 'redis' == None
+E    +  where 'redis' = &lt;built-in method get of dict object at 0x7ab214fec500&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7ab214fec500&gt; = {'image': 'redis:7.0', 'internal_port': 6379, 'name': 'redis'}.get
+E    +  and   None = &lt;built-in method get of dict object at 0x7ab214e5ee00&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7ab214e5ee00&gt; = {}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr4_incremental_context" time="0.634"><failure message="AssertionError: assert None == 'app-test'&#10; +  where None = &lt;built-in method get of dict object at 0x7ab214e4b080&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7ab214e4b080&gt; = {}.get">app/tests/test_metamorphic.py:182: in test_mr4_incremental_context
+    assert result_single.get("name") == result_incremental.get("name") == "app-test"
+E   AssertionError: assert None == 'app-test'
+E    +  where None = &lt;built-in method get of dict object at 0x7ab214e4b080&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7ab214e4b080&gt; = {}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr5_paraphrasing" time="1.162" /><testcase classname="app.tests.test_metamorphic" name="test_mr6_language_invariance" time="0.681"><failure message="AssertionError: assert None == 'db-prod'&#10; +  where None = &lt;built-in method get of dict object at 0x7ab214e3db80&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7ab214e3db80&gt; = {}.get">app/tests/test_metamorphic.py:215: in test_mr6_language_invariance
+    assert result_es.get("name") == result_en.get("name") == "db-prod"
+E   AssertionError: assert None == 'db-prod'
+E    +  where None = &lt;built-in method get of dict object at 0x7ab214e3db80&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7ab214e3db80&gt; = {}.get</failure></testcase></testsuite></testsuites>

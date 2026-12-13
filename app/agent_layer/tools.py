@@ -9,11 +9,12 @@ Each tool has:
 
 from __future__ import annotations
 
+import os
 import typing
 
 import requests
 
-BACKEND_URL = "http://localhost:8000"
+BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000").rstrip("/")
 
 
 # ---------------------------------------------------------------------------
@@ -52,13 +53,14 @@ def format_deployment_intent(
 ) -> dict:
     """
     Packages the data into a valid JSON and sends it to the backend
-    via POST http://localhost:8000/mcp/intent.
+    via POST {BACKEND_URL}/mcp/intent.
 
     Returns:
-        Backend response (id, status, message).
+        Backend response (id, status, message), or the 422 body with the
+        policy `violations` so that the agent can correct the request.
 
     Raises:
-        requests.HTTPError: If the backend rejects the request.
+        requests.HTTPError: On any other backend error.
     """
     payload: dict[str, str | int] = {
         "name": name,

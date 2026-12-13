@@ -142,6 +142,8 @@ La siguiente tabla refleja la estimación inicial de esfuerzo neto, asumiendo un
 <p align="center"><i><b>Tabla 3:</b> Estimación de esfuerzo neto por Sprint.</i></p>
 
 > **Nota sobre el uso de asistentes de IA:** La asistencia mediante un agente de IA de codificación (Google Gemini Advanced, utilizado para aceleración de *scaffolding*, generación de código *boilerplate*, revisión de lógica y apoyo en la redacción técnica) permitió comprimir el tiempo de implementación en fases que de otro modo habrían requerido un esfuerzo sustancialmente mayor. Esto es coherente con la línea de investigación del propio proyecto, que postula la utilidad de los agentes LLM como asistentes en flujos de trabajo técnicos complejos.
+>
+> La revisión y ampliación posterior a la entrega (evaluación final de 24 modelos, pruebas metamórficas en producción, mejoras de la interfaz conversacional, integración continua y revisión de la memoria) se realizó con la asistencia de Claude Code (Anthropic, modelo Claude Opus 5.5) en el mismo papel instrumental: ejecución de las evaluaciones, apoyo en el código y en la redacción, y verificación de la coherencia entre cifras, tablas y referencias. Las decisiones de diseño, los criterios de evaluación y las conclusiones siguen siendo del autor.
 
 ---
 
@@ -174,7 +176,7 @@ La siguiente tabla resume las desviaciones por fase:
 En cumplimiento de las buenas prácticas de ingeniería de software y las directrices de la rúbrica de evaluación académica (apartado de *Control de cambios*), a continuación se documentan formalmente las decisiones de diseño que adaptaron y maduraron el alcance del sistema respecto a la propuesta de proyecto registrada inicialmente.
 
 **Línea base registrada inicialmente:**
-* *Título de la propuesta:* «Diseño e implementación de una Plataforma Interna de Despliegue (IDP) en Openshift controlada por Agentes IA mediante el protocolo MCP».
+* *Título de la propuesta:* «Diseño e implementación de una Plataforma Interna de Despliegue (IDP) en OpenShift controlada por Agentes IA mediante el protocolo MCP».
 * *Descripción inicial:* Desarrollo de un middleware de *Platform Engineering* para la gestión automatizada del ciclo de vida de aplicaciones sobre entornos OpenShift/OKD, estructurado bajo arquitectura hexagonal para exponer capacidades de infraestructura (IaC con OpenTofu [10]) a Agentes de Inteligencia Artificial gobernados por el estándar *Model Context Protocol* (MCP), con el fin de reducir la carga cognitiva de los desarrolladores mediante una interfaz conversacional estandarizada.
 
 A lo largo de las iteraciones de desarrollo (Sprints 1 al 5), el análisis continuado del estado del arte y los hallazgos empíricos aconsejaron tres refinamientos de ingeniería determinantes:
@@ -183,11 +185,11 @@ A lo largo de las iteraciones de desarrollo (Sprints 1 al 5), el análisis conti
    * *Decisión:* Red Hat OpenShift y su versión comunitaria OKD se fundamentan sobre el motor de orquestación de Kubernetes. En lugar de acoplar el middleware a APIs propietarias de OpenShift (como `DeploymentConfig` o `Route`), se decidió estandarizar la generación sobre primitivas declarativas universales de Kubernetes (`Deployment`, `Service`, `Ingress`, `SecurityContext`).
    * *Justificación y beneficio:* Esta decisión asegura la compatibilidad directa y nativa sobre clústeres OpenShift / OKD (que ejecutan dichos manifiestos sin fricción ni transformación adicional) al tiempo que previene el *vendor lock-in*, permitiendo que la IDP funcione sobre cualquier distribución *Cloud Native* (K3s, EKS, GKE o bare-metal).
 2. **Refinamiento de la Provisión (De OpenTofu a *Golden Paths* Declarativos Nativos):**
-   * *Decisión:* La propuesta preliminar contemplaba que el agente IA generase scripts en OpenTofu [10] (IaC en sintaxis HCL). Sin embargo, la revisión de la literatura científica contemporánea sobre generación de código con LLMs (Siddiq & Santos, IEEE [11]; Tarasova et al., IEEE Cloud Summit [12]) evidenció que forzar a un modelo de lenguaje a sintetizar código HCL estocástico introduce severos riesgos de alucinación, vulnerabilidades de red y derivas de estado acumulativas.
+   * *Decisión:* La propuesta preliminar contemplaba que el agente IA generase scripts en OpenTofu [10] (IaC en sintaxis HCL). Sin embargo, la revisión de la literatura científica contemporánea sobre generación de código con LLMs (Anjum, IEEE Software [11]; Tarasova et al., IEEE Cloud Summit [12]) evidenció que forzar a un modelo de lenguaje a sintetizar código HCL estocástico introduce severos riesgos de alucinación, vulnerabilidades de red y derivas de estado acumulativas.
    * *Justificación y beneficio:* Siguiendo las directrices consolidadas de *Platform Engineering* (Spotify, Gartner [7, 8]), se optó por un enfoque arquitectónico superior: la definición determinista de **Golden Paths**. La IA no redacta código de infraestructura desde cero; únicamente infiere y negocia los parámetros de dominio en lenguaje natural, delegando la síntesis de los manifiestos en plantillas pre-validadas y fuertemente tipadas en el núcleo hexagonal, garantizando predictibilidad y cumplimiento estricto de políticas de seguridad.
 3. **Mecanismo de Gobernanza: Incorporación del Patrón Human-In-The-Loop (HITL) y FSM:**
    * *Decisión:* Se incorporó una máquina de estados finita inmutable (FSM) y un panel de operaciones asíncrono para el técnico del SIC.
-   * *Justificación y beneficio:* Para dar respuesta al imperativo de seguridad institucional del Servicio de Informática y neutralizar el riesgo de ataques por inyección de instrucciones (*Prompt Injection*) [27], ninguna acción propuesta por la IA puede impactar en el clúster sin la autorización previa y explícita de un operador humano.
+   * *Justificación y beneficio:* Para dar respuesta al imperativo de seguridad institucional del Servicio de Informática y neutralizar el riesgo de ataques por inyección de instrucciones (*Prompt Injection*) [28], ninguna acción propuesta por la IA puede impactar en el clúster sin la autorización previa y explícita de un operador humano.
 
 En la **Tabla 5** se sintetiza la trazabilidad formal y el control de cambios entre la propuesta inicial y el sistema finalmente implementado:
 
@@ -195,7 +197,7 @@ En la **Tabla 5** se sintetiza la trazabilidad formal y el control de cambios en
 |---|---|---|---|
 | **Paradigma Central** | Plataforma Interna de Desarrollo (IDP) | Plataforma Interna de Desarrollo (IDP) | **Mantenido al 100%.** Autoservicio para reducir carga cognitiva. |
 | **Arquitectura Base** | Arquitectura Hexagonal (*Ports & Adapters*) | Arquitectura Hexagonal (*Ports & Adapters*) | **Mantenido al 100%.** Aislamiento estricto de lógica de negocio frente a dependencias externas. |
-| **Protocolo de IA** | *Model Context Protocol* (MCP) | *Model Context Protocol* (MCP) | **Mantenido al 100%.** SDK oficial FastMCP con transporte stdio y SSE. |
+| **Protocolo de IA** | *Model Context Protocol* (MCP) | *Model Context Protocol* (MCP) | **Mantenido al 100%.** SDK oficial MCP con transportes stdio y Streamable HTTP. |
 | **Target de Cómputo** | OpenShift / OKD | Kubernetes Core / OpenShift / OKD | Estandarización sobre la API universal de K8s, garantizando interoperabilidad en OpenShift y evitando *vendor lock-in*. |
 | **Mecanismo de Provisión** | IaC con OpenTofu [10] / Terraform | *Golden Paths* declarativos nativos (YAML) | Eliminación de riesgos de alucinación de código HCL [11, 12]; síntesis determinista. |
 | **Gobernanza Operativa** | Ejecución directa por el agente | Supervisión *Human-In-The-Loop* (FSM) | Garantía de seguridad institucional ante alucinaciones y *Prompt Injection*. |
@@ -207,7 +209,7 @@ En la **Tabla 5** se sintetiza la trazabilidad formal y el control de cambios en
 
 El proyecto fue desarrollado utilizando recursos de código abierto e infraestructura personal, por lo que el coste material directo fue marginal. No obstante, para evaluar la viabilidad económica de la solución, se ha calculado el **coste de oportunidad equivalente**: la inversión que requeriría el proyecto si se externalizara en el mercado tecnológico español a tarifas de 2026.
 
-### 4.4.1. Costes de Recursos Humanos
+### 4.5.1. Costes de Recursos Humanos
 
 | Perfil | Tarifa/hora | Horas | Coste de oportunidad |
 |---|---|---|---|
@@ -218,7 +220,7 @@ El proyecto fue desarrollado utilizando recursos de código abierto e infraestru
 
 > **Nota metodológica:** Los valores representan el coste de oportunidad equivalente de mercado: la inversión económica que representaría este proyecto si se ejecutase bajo contrato profesional. El alumno no percibe remuneración; el tutor es compensado institucionalmente al margen de este cálculo.
 
-### 4.4.2. Costes de Infraestructura y Herramientas
+### 4.5.2. Costes de Infraestructura y Herramientas
 
 | Recurso | Proveedor | Coste imputable | Cálculo / Observación |
 |---|---|---|---|
@@ -233,7 +235,7 @@ El proyecto fue desarrollado utilizando recursos de código abierto e infraestru
 | **Subtotal Infraestructura y Herramientas** | | **~261 €** | |
 <p align="center"><i><b>Tabla 7:</b> Costes de Infraestructura y Herramientas (Fase de Desarrollo).</i></p>
 
-### 4.4.3. Costes Totales de Desarrollo
+### 4.5.3. Costes Totales de Desarrollo
 
 | Categoría | Coste |
 |---|---|
@@ -258,7 +260,7 @@ Esta sección responde a la pregunta estratégica: **¿Cuánto costaría adaptar
 >
 > Debido a la volatilidad del sector tecnológico, estos valores constituyen una referencia base estructurada para el cálculo prospectivo de viabilidad y ROI, susceptible a fluctuaciones temporales.
 
-### 4.5.1. Perfiles de Organización Adoptante
+### 4.6.1. Perfiles de Organización Adoptante
 
 | Perfil | Descripción | Complejidad |
 |---|---|---|
@@ -267,7 +269,7 @@ Esta sección responde a la pregunta estratégica: **¿Cuánto costaría adaptar
 | **C — Gran Universidad/Empresa** | >30.000 usuarios, multi-clúster, equipo IT dedicado, auditoría RGPD estricta | Alta |
 <p align="center"><i><b>Tabla 9:</b> Perfiles de Organización Adoptante (Casos A, B y C).</i></p>
 
-### 4.5.2. Costes de Implantación (CAPEX — Inversión Inicial)
+### 4.6.2. Costes de Implantación (CAPEX — Inversión Inicial)
 
 | Componente | Perfil A | Perfil B | Perfil C |
 |---|---|---|---|
@@ -278,7 +280,7 @@ Esta sección responde a la pregunta estratégica: **¿Cuánto costaría adaptar
 | **CAPEX Total** | **2.160 €** | **7.300 €** | **20.880 €** |
 <p align="center"><i><b>Tabla 10:</b> Costes de Implantación (CAPEX - Inversión Inicial).</i></p>
 
-### 4.5.3. Costes Operativos Anuales (OPEX)
+### 4.6.3. Costes Operativos Anuales (OPEX)
 
 #### Infraestructura de Servidor
 
@@ -292,16 +294,16 @@ Esta sección responde a la pregunta estratégica: **¿Cuánto costaría adaptar
 
 **Opción 1 — Ollama local (modelos open-source, recomendado para instituciones públicas)**
 
-La adopción de modelos locales evita los gastos recurrentes (OPEX) a cambio de una inversión inicial (CAPEX) en hardware. En base a los resultados empíricos (Capítulo 10), se proponen tres niveles de adopción corporativa según el equilibrio deseado entre coste y resiliencia cognitiva:
+La adopción de modelos locales evita los gastos recurrentes (OPEX) a cambio de una inversión inicial (CAPEX) en hardware. A partir de los resultados empíricos (Capítulo 9), se proponen tres niveles de adopción corporativa según el equilibrio deseado entre coste y resiliencia cognitiva:
 
 | Nivel (Caso de Uso) | Modelo Recomendado | VRAM | Inversión hardware (GPU, pago único) | Coste API | Privacidad |
 |---|---|---|---|---|---|
-| **Básico** (MVP / Pruebas) | `qwen2.5-coder:7b` | 8 GB | ~400 € (ej. RTX 4060) | **0 €/año** | Total (Zero Data Retention) |
+| **Básico** (MVP / Pruebas) | `granite-4.0-h-tiny` (Q4_K_M) | 6–8 GB | ~400 € (ej. RTX 4060) | **0 €/año** | Total (Zero Data Retention) |
 | **Intermedio** (Equilibrado) | `qwen2.5-coder:14b` / `mistral-nemo:12b` | 16 GB | ~500 € (ej. RTX 4060 Ti 16GB) | **0 €/año** | Total |
 | **Enterprise** (Óptimo Corporativo) | `Qwen3-Coder-30B-A3B-Instruct` (MoE) | 24-48 GB | ~1.800 € - 5.000 € (ej. RTX 3090/4090 o dual) | **0 €/año** | Total |
 <p align="center"><i><b>Tabla 12:</b> Costes Operativos Anuales de Motor LLM (Local vs Cloud) según niveles de adopción.</i></p>
 
-> **Nota técnica sobre escalabilidad:** En el diseño inicial del proyecto, se preveía que la adopción institucional requeriría modelos de 14B o arquitecturas de 30B para solventar las vulnerabilidades lógicas detectadas en modelos generalistas de 7B. No obstante, los resultados empíricos obtenidos con la variante especializada **`qwen2.5-coder:7b`** (Nivel Básico) indican que es técnicamente viable operar el sistema en un nivel de entrada (hardware de 8 GB VRAM, ~400 €) manteniendo altos índices de fiabilidad. Esta optimización fundamentada en la especialización del modelo permite reducir significativamente el gasto de capital (CAPEX) necesario para la puesta en marcha. En consecuencia, el escalado hacia infraestructuras de Nivel Intermedio o Enterprise se plantea como un requisito reservado principalmente para instituciones (Perfil C) que deban soportar picos de alta concurrencia o flujos de orquestación de complejidad superior.
+> **Nota técnica sobre escalabilidad:** En el diseño inicial del proyecto, se preveía que la adopción institucional requeriría modelos de 14B o arquitecturas de 30B para solventar las vulnerabilidades lógicas detectadas en modelos generalistas de 7B. No obstante, la evaluación funcional del Capítulo 9 muestra que es técnicamente viable operar el sistema en un nivel de entrada: **IBM Granite 4.0 H-Tiny** (Nivel Básico; 4,2 GB cuantizado, licencia Apache 2.0) resolvió 24 de 24 conversaciones con 1,4–1,6 s de mediana en una GPU portátil de 6 GB, y `qwen2.5:7b` resolvió 23 de 24. Esto permite reducir significativamente el gasto de capital (CAPEX) necesario para la puesta en marcha. Los modelos de los niveles Intermedio y Enterprise son una recomendación de dimensionado, no se evaluaron en este trabajo. En consecuencia, el escalado hacia infraestructuras de Nivel Intermedio o Enterprise se plantea como un requisito reservado principalmente para instituciones (Perfil C) que deban soportar picos de alta concurrencia o flujos de orquestación de complejidad superior.
 
 **Opción 2 — API en la nube**
 
@@ -335,7 +337,7 @@ Si la organización opta por delegar la inferencia cognitiva en proveedores exte
 
 > **Para entornos institucionales productivos, la alternativa en la nube requiere modelos cognitivamente resilientes (nivel GPT-4o), asumiendo volúmenes escalados según el perfil (50, 100 y 200 solicitudes diarias respectivamente).
 
-### 4.5.4. Análisis de Retorno de Inversión (ROI)
+### 4.6.4. Análisis de Retorno de Inversión (ROI)
 
 El valor generado se cuantifica a partir de la reducción de tiempo operativo documentada en el Capítulo 9 (Sección 9.5, Tabla 35).
 
@@ -351,7 +353,7 @@ El valor generado se cuantifica a partir de la reducción de tiempo operativo do
 
 > **Nota sobre el cálculo de tiempos:** El valor de 1.440 minutos (~24 horas) para la «Negociación de requisitos» es una estimación conservadora basada en el SLA (*Service Level Agreement*) típico de un Service Desk universitario, donde el intercambio asíncrono de tickets o correos electrónicos (solicitud → falta de datos → respuesta del investigador → nueva validación) consume al menos un día hábil (24h de tiempo de reloj) hasta alcanzar un estado de intención completa. **Es importante subrayar que el cálculo del ahorro (~25 min) se refiere al tiempo de trabajo activo del técnico** — el tiempo que este dedica efectivamente a analizar, reformular y clarificar los requisitos con el investigador — y no al tiempo total transcurrido (*elapsed time*) del proceso ITSM (los 1.440 min). Estos 25 minutos se obtienen de restar el tiempo de atención interactiva con el sistema (~5 min de diálogo conversacional con el agente IA documentados en la Tabla 35 del Capítulo 9) al trabajo activo equivalente en el flujo ITSM clásico (~30 min de dedicación directa del técnico). El ROI recoge, por tanto, la eficiencia en el esfuerzo humano directo, no la reducción del SLA total, que depende además de los tiempos de respuesta del investigador y las ventanas de atención del equipo.
 
-**ROI a 3 años — Perfil B con Ollama (Nivel Básico Coder, 7B)**
+**ROI a 3 años — Perfil B con Ollama (Nivel Básico, Granite 4.0 H-Tiny)**
 
 | Concepto | Año 0 | Año 1 | Año 2 | Año 3 |
 |---|---|---|---|---|

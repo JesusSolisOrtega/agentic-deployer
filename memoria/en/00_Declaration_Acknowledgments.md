@@ -1,4 +1,4 @@
-# Statement of Authorship
+# Declaration of Authorship
 
 Mr. **Jesús Solís Ortega**, author of the Master's Thesis entitled *«Design and Implementation of an Internal Developer Platform (IDP) on OpenShift Governed by AI Agents via the MCP Protocol (Agentic Deployer)»*, submitted in Seville in partial fulfillment of the requirements for the degree of **Master in Software Engineering: Cloud, Data and IT Management** at the University of Seville, hereby declares under his own responsibility that:
 

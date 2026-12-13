@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="6" time="66.461" timestamp="2026-12-13T02:55:43.886791+01:00" hostname="tuxedo-os"><testcase classname="app.tests.test_metamorphic" name="test_mr1_order_permutation" time="11.662" /><testcase classname="app.tests.test_metamorphic" name="test_mr2_noise_invariance" time="22.383"><failure message="AssertionError: assert 'my-web' == 'mi-web'&#10;  &#10;  - mi-web&#10;  ?  ^&#10;  + my-web&#10;  ?  ^">app/tests/test_metamorphic.py:140: in test_mr2_noise_invariance
+    assert result_base.get("name") == result_noisy.get("name") == "mi-web"
+E   AssertionError: assert 'my-web' == 'mi-web'
+E     
+E     - mi-web
+E     ?  ^
+E     + my-web
+E     ?  ^</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr3_case_invariance" time="12.400"><failure message="AssertionError: assert 'redis-service' == 'redis'&#10;  &#10;  - redis&#10;  + redis-service">app/tests/test_metamorphic.py:157: in test_mr3_case_invariance
+    assert result_lower.get("name") == result_upper.get("name") == "redis"
+E   AssertionError: assert 'redis-service' == 'redis'
+E     
+E     - redis
+E     + redis-service</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr4_incremental_context" time="4.958"><failure message="AssertionError: assert 'app-test' == None&#10; +  where 'app-test' = &lt;built-in method get of dict object at 0x7dec601e3000&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7dec601e3000&gt; = {'cpu': '250m', 'image': 'node:18', 'internal_port': 3000, 'name': 'app-test', ...}.get&#10; +  and   None = &lt;built-in method get of dict object at 0x7dec60060580&gt;('name')&#10; +    where &lt;built-in method get of dict object at 0x7dec60060580&gt; = {}.get">app/tests/test_metamorphic.py:182: in test_mr4_incremental_context
+    assert result_single.get("name") == result_incremental.get("name") == "app-test"
+E   AssertionError: assert 'app-test' == None
+E    +  where 'app-test' = &lt;built-in method get of dict object at 0x7dec601e3000&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7dec601e3000&gt; = {'cpu': '250m', 'image': 'node:18', 'internal_port': 3000, 'name': 'app-test', ...}.get
+E    +  and   None = &lt;built-in method get of dict object at 0x7dec60060580&gt;('name')
+E    +    where &lt;built-in method get of dict object at 0x7dec60060580&gt; = {}.get</failure></testcase><testcase classname="app.tests.test_metamorphic" name="test_mr5_paraphrasing" time="9.068" /><testcase classname="app.tests.test_metamorphic" name="test_mr6_language_invariance" time="5.848" /></testsuite></testsuites>

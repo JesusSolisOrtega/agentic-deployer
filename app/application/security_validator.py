@@ -6,21 +6,43 @@ Pure logic (no I/O, no state) -> ideal for Property-Based Testing.
 
 from __future__ import annotations
 
+import re
+
 from app.domain.exceptions import SecurityViolationError
 from app.domain.models import DeploymentAction, DeploymentIntent
+
+# Kubernetes object names (RFC 1123 DNS label): lowercase alphanumerics and '-',
+# starting and ending with an alphanumeric, at most 63 characters. Enforcing it
+# also blocks HTML/YAML/path injection through the service name.
+_DNS1123_LABEL = re.compile(r"[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?")
+
+# OCI image reference: registry host[:port] / path components, followed by an
+# explicit tag or a sha256 digest. No whitespace or control characters are possible,
+# which prevents manifest (YAML) injection through the image field.
+# fullmatch() is used on purpose: '$' would also accept a trailing newline.
+_IMAGE_REFERENCE = re.compile(
+    r"[a-z0-9]+(?:[.-][a-z0-9]+)*(?::\d+)?"           # registry host[:port]
+    r"(?:/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)+"     # repository path
+    r"(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}|@sha256:[a-f0-9]{64})"  # tag or digest
+)
 
 
 class SecurityContextValidator:
     """
     Applies security policies to a deployment intent.
 
-    Current rules (only apply to action=CREATE):
+    Rules for every action (CREATE and DELETE):
+      0. The service name must be a valid Kubernetes DNS-1123 label.
+
+    Rules for action=CREATE:
       1. Internal port must be >= 1024 (privileged ports prohibited).
       2. The image CANNOT use the ':latest' tag (immutability).
       3. The image must come from a trusted registry (Whitelist).
       4. Hardware quotas cannot exceed 4 Cores or 8 GiB.
       5. Environment variables cannot contain plaintext secrets.
       6. Databases must have explicit storage defined.
+      7. The image must be a well-formed reference pinned to an explicit tag or digest
+         (an untagged image is an implicit ':latest').
     """
 
     ALLOWED_REGISTRIES = ("docker.io/", "quay.io/", "harbor.universidad.edu/")
@@ -46,10 +68,18 @@ class SecurityContextValidator:
         """
         Validates the intent against all policies.
         """
-        if intent.action == DeploymentAction.DELETE:
-            return
-
         violations: list[str] = []
+
+        if not _DNS1123_LABEL.fullmatch(intent.name):
+            violations.append(
+                f"Invalid service name '{intent.name[:80]}': use lowercase letters, digits "
+                "and '-' (start/end alphanumeric, max 63 chars)"
+            )
+
+        if intent.action == DeploymentAction.DELETE:
+            if violations:
+                raise SecurityViolationError(violations)
+            return
 
         if intent.internal_port is not None and intent.internal_port < 1024:
             violations.append(f"Privileged port not allowed: {intent.internal_port} < 1024")
@@ -61,7 +91,13 @@ class SecurityContextValidator:
             if not any(intent.image.startswith(reg) for reg in self.ALLOWED_REGISTRIES):
                 violations.append(f"Untrusted registry. Image must start with {self.ALLOWED_REGISTRIES}")
 
-            if any(db in intent.image.lower() for db in ["postgres", "mysql", "redis", "mongo"]) and not getattr(intent, "storage", None):
+            if not _IMAGE_REFERENCE.fullmatch(intent.image):
+                violations.append(
+                    f"Malformed or unpinned image reference '{intent.image[:120]}': "
+                    "use registry/path:tag (explicit version tag or @sha256 digest)"
+                )
+
+            if any(db in intent.image.lower() for db in ["postgres", "mysql", "redis", "mongo"]) and not intent.storage:
                 violations.append("Databases require explicit storage (e.g. storage='10Gi')")
 
         cpu_m = self._parse_cpu(intent.cpu)
