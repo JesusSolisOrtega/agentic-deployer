@@ -140,6 +140,8 @@ Table 3 summarizes baseline net effort estimations, assuming part-time dedicatio
 <p align="center"><i><b>Table 3:</b> Net effort estimation per Sprint.</i></p>
 
 > **Note on AI Assistant Usage:** Employing a coding assistant (Google Gemini Advanced, utilized for rapid scaffolding, boilerplate generation, logic cross-checking, and prose polishing) accelerated development phases that would have otherwise demanded substantially greater effort. This aligns directly with the core thesis premise regarding LLM utility in complex technical workflows.
+>
+> The post-submission revision and extension (final evaluation of 24 models, metamorphic testing in production, conversational interface improvements, continuous integration and review of this report) was carried out with the assistance of Claude Code (Anthropic, Claude Opus 5.5 model) in the same instrumental role: running the evaluations, supporting code and writing, and checking the consistency of figures, tables and references. Design decisions, evaluation criteria and conclusions remain the author's.
 
 ---
 

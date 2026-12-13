@@ -142,6 +142,8 @@ La siguiente tabla refleja la estimación inicial de esfuerzo neto, asumiendo un
 <p align="center"><i><b>Tabla 3:</b> Estimación de esfuerzo neto por Sprint.</i></p>
 
 > **Nota sobre el uso de asistentes de IA:** La asistencia mediante un agente de IA de codificación (Google Gemini Advanced, utilizado para aceleración de *scaffolding*, generación de código *boilerplate*, revisión de lógica y apoyo en la redacción técnica) permitió comprimir el tiempo de implementación en fases que de otro modo habrían requerido un esfuerzo sustancialmente mayor. Esto es coherente con la línea de investigación del propio proyecto, que postula la utilidad de los agentes LLM como asistentes en flujos de trabajo técnicos complejos.
+>
+> La revisión y ampliación posterior a la entrega (evaluación final de 24 modelos, pruebas metamórficas en producción, mejoras de la interfaz conversacional, integración continua y revisión de la memoria) se realizó con la asistencia de Claude Code (Anthropic, modelo Claude Opus 5.5) en el mismo papel instrumental: ejecución de las evaluaciones, apoyo en el código y en la redacción, y verificación de la coherencia entre cifras, tablas y referencias. Las decisiones de diseño, los criterios de evaluación y las conclusiones siguen siendo del autor.
 
 ---
 
