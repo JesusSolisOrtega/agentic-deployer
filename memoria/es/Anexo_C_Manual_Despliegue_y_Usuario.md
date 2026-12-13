@@ -11,7 +11,7 @@ El presente anexo constituye la guía técnica operativa para la replicación ex
 Para el correcto despliegue del sistema en un entorno anfitrión local o servidor dedicado, se requieren los siguientes componentes:
 
 * **Sistema Operativo:** GNU/Linux (probado en distribuciones basadas en Debian/Ubuntu) o macOS. Compatible con Windows mediante WSL2.
-* **Entorno de Ejecución:** Python 3.11 o superior.
+* **Entorno de Ejecución:** Python 3.12 o superior.
 * **Gestor de Paquetes:** `pip` y soporte nativo para entornos virtuales (`python3-venv`).
 * **Navegador Web:** Chrome, Firefox o Edge para interactuar con las interfaces de usuario.
 * **Motor de Inferencia Local (Opcional para modo on-premise):** Ollama (v0.3.0 o superior) con soporte para aceleración por GPU (CUDA / Metal) o ejecución en CPU.

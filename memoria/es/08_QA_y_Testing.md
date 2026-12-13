@@ -92,16 +92,16 @@ El último test es el más crítico desde el punto de vista de la integridad del
 
 Para garantizar que la mantenibilidad, consistencia de tipos y calidad del proyecto no se degraden durante futuras evoluciones, el pipeline de integración continua local (`scripts/run_tests.sh`) incorpora tres puertas de calidad (*Quality Gates*) formalmente configuradas en [`pyproject.toml`](../../pyproject.toml) que abortan la construcción si se produce cualquier incumplimiento:
 
-1. **Análisis Estático y Control de Estilo con Ruff:** Se utiliza **Ruff** configurado para Python 3.11 (`target-version = "py311"`) con un límite estricto de longitud de línea de 100 caracteres (`line-length = 100`). La batería de reglas activadas incluye:
+1. **Análisis Estático y Control de Estilo con Ruff:** Se utiliza **Ruff** configurado para Python 3.12 (`target-version = "py312"`) con un límite estricto de longitud de línea de 100 caracteres (`line-length = 100`). La batería de reglas activadas incluye:
    - `E` y `W`: Errores y advertencias estándar de `pycodestyle`.
    - `F`: Detección de fallos lógicos y variables no utilizadas con `pyflakes`.
    - `I`: Ordenamiento y agrupamiento determinista de importaciones con `isort` (`known-first-party = ["app"]`).
-   - `UP`: Modernización automática de sintaxis a modismos de Python 3.11+ con `pyupgrade`.
+   - `UP`: Modernización automática de sintaxis a modismos de Python 3.12+ con `pyupgrade`.
    - `B`: Detección de patrones propensos a errores sutiles con `flake8-bugbear`.
    - `SIM`: Simplificación y refactorización idiomática con `flake8-simplify`.
    - `RUF`: Reglas nativas y optimizadas propias del motor Ruff.
    - `C901`: Auditoría de **Complejidad Ciclomática (McCabe)** fijada en `max-complexity = 15` [39]. Este umbral garantiza que ninguna función acumule un exceso de bifurcaciones condicionales, preservando la auditabilidad del código sin generar falsos positivos en gestores de contexto o sentencias `match/case`.
-2. **Chequeo Estático Estricto de Tipado con Mypy:** Para blindar las fronteras de la Arquitectura Hexagonal y asegurar que ninguna entidad del dominio o adaptador maneje tipos dinámicos o implícitos, se aplica **Mypy** con configuración estricta (`python_version = "3.11"`):
+2. **Chequeo Estático Estricto de Tipado con Mypy:** Para blindar las fronteras de la Arquitectura Hexagonal y asegurar que ninguna entidad del dominio o adaptador maneje tipos dinámicos o implícitos, se aplica **Mypy** con configuración estricta (`python_version = "3.12"`):
    - `disallow_untyped_defs = true`: Prohíbe terminantemente la declaración de funciones o métodos sin firmas de tipo completas (argumentos y retorno).
    - `check_untyped_defs = true`: Escruta el interior de todas las funciones para validar coherencia de tipos.
    - `warn_return_any = true`: Advierte si una función con tipo explícito retorna inadvertidamente una expresión evaluada como `Any`.

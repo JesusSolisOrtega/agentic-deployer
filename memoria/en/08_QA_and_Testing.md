@@ -92,15 +92,15 @@ The final idempotency test is critical: it guarantees that read operations from 
 
 To prevent technical debt and type safety regressions during development, the local CI pipeline (`scripts/run_tests.sh`) incorporates three formal Quality Gates configured in [`pyproject.toml`](../../pyproject.toml):
 
-1. **Static Analysis and Linting with Ruff:** Enforces Python 3.11 conventions (`target-version = "py311"`) with a 100-character line length ceiling (`line-length = 100`). Active rule suites include:
+1. **Static Analysis and Linting with Ruff:** Enforces Python 3.12 conventions (`target-version = "py312"`) with a 100-character line length ceiling (`line-length = 100`). Active rule suites include:
    - `E` and `W`: Standard `pycodestyle` formatting rules.
    - `F`: Logical defect and unused variable detection via `pyflakes`.
    - `I`: Deterministic import sorting via `isort` (`known-first-party = ["app"]`).
-   - `UP`: Syntax modernization for Python 3.11+ via `pyupgrade`.
+   - `UP`: Syntax modernization for Python 3.12+ via `pyupgrade`.
    - `B`: Bug prevention via `flake8-bugbear`.
    - `SIM`: Code simplification via `flake8-simplify`.
    - `C901`: **McCabe Cyclomatic Complexity** auditing capped at `max-complexity = 15` [39], preventing deeply nested control flow while permitting idiomatic pattern matching.
-2. **Strict Static Type Checking with Mypy:** Enforces type safety across hexagonal boundaries (`python_version = "3.11"`):
+2. **Strict Static Type Checking with Mypy:** Enforces type safety across hexagonal boundaries (`python_version = "3.12"`):
    - `disallow_untyped_defs = true`: Forbids untyped function or method signatures.
    - `check_untyped_defs = true`: Inspects internal expressions for type consistency.
    - `warn_return_any = true`: Flags explicit functions returning unvetted `Any` values.

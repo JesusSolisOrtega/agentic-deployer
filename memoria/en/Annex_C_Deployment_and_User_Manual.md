@@ -11,7 +11,7 @@ This annex constitutes the technical operational manual for experimental replica
 The following host prerequisites are required for deploying the system in a local development environment or dedicated server:
 
 * **Operating System:** GNU/Linux (tested on Debian/Ubuntu distributions) or macOS. Fully compatible with Windows via WSL2.
-* **Runtime Environment:** Python 3.11 or higher.
+* **Runtime Environment:** Python 3.12 or higher.
 * **Package Management:** `pip` and native virtual environment tooling (`python3-venv`).
 * **Web Browser:** Modern web browser (Chrome, Firefox, or Edge) to interact with user interfaces.
 * **Local Inference Engine (Optional for on-premise execution):** Ollama (v0.3.0 or higher) with GPU acceleration (CUDA / Metal) or CPU fallback.

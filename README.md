@@ -82,7 +82,7 @@ agentic-deployer/
 
 ## 🚀 Installation and Environment Setup
 
-The system requires **Python 3.11 or higher** and a UNIX-like operating system (GNU/Linux or macOS; compatible with Windows via WSL2).
+The system requires **Python 3.12 or higher** and a UNIX-like operating system (GNU/Linux or macOS; compatible with Windows via WSL2).
 
 ### Option A. Automated Quick Installation (Recommended)
 

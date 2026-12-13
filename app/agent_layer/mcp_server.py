@@ -358,10 +358,7 @@ def get_deployment_status(
 # In-process catalog for AgentOrchestrator, derived from the MCP server
 # ---------------------------------------------------------------------------
 
-_T = typing.TypeVar("_T")
-
-
-def _run_sync(coro: Coroutine[typing.Any, typing.Any, _T]) -> _T:
+def _run_sync[T](coro: Coroutine[typing.Any, typing.Any, T]) -> T:
     """Runs an SDK coroutine from synchronous code (Streamlit, scripts, tests)."""
     try:
         asyncio.get_running_loop()
