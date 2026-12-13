@@ -6,7 +6,7 @@
 
 # Generated: 2026-09-27  
 # Tool: mutmut 3.x  
-# Config: test_mutmut.ini  
+# Config: setup.cfg ([mutmut])  
 # Scope: app/application/ + app/domain/  
 
 > **Initial audit snapshot (2026-09-27).** This report and `mutmut_results_raw.txt` record the first audit, before the corrective tests described in Section 8.3.4 of the thesis. The final run on the delivered code (scope `app/application/` + `app/domain/`, mutmut 3.5) kills all 105 generated mutants (0 survivors).
@@ -32,7 +32,7 @@ Modules **`agent.FakeLLMClient`** (54) and **`agent.AgentOrchestrator`** (45) ac
 
 ## Hexagonal Core (Primary Target Scope)
 
-The formal audit scope defined in `test_mutmut.ini` covers `app/application/` and `app/domain/`. Within this scope, relevant surviving mutants are distributed as follows:
+The formal audit scope defined in `setup.cfg` covers `app/application/` and `app/domain/`. Within this scope, relevant surviving mutants are distributed as follows:
 
 | Module | Surviving Mutants |
 |---|---|

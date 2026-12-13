@@ -5,7 +5,7 @@
 </p>
 # Generated: 2026-09-27
 # Tool: mutmut 3.x
-# Config: test_mutmut.ini
+# Config: setup.cfg ([mutmut])
 # Scope: app/application/ + app/domain/
 
 > **Instantánea de la auditoría inicial (2026-09-27).** Este informe y `mutmut_results_raw.txt` recogen la primera auditoría, anterior a los tests correctivos descritos en la Sección 8.3.4 de la memoria. La ejecución final sobre el código entregado (ámbito `app/application/` + `app/domain/`, mutmut 3.5) elimina los 105 mutantes generados (0 supervivientes).
@@ -33,7 +33,7 @@ Ambos quedan fuera del alcance de auditoría por diseño:
 
 ## Núcleo Hexagonal (Scope Principal)
 
-El alcance declarado en `test_mutmut.ini` es `app/application/` + `app/domain/`.
+El alcance declarado en `setup.cfg` es `app/application/` + `app/domain/`.
 Sobre este scope, los supervivientes relevantes son:
 
 | Módulo | Supervivientes |

@@ -49,44 +49,30 @@ Thumbs.db
 /test
 .temp_cuerpo.pdf
 
-# ── Memoria & Compilación Documental ──────────────────────────
-# Ignorar todos los markdowns en la raíz excepto README.md y README.es.md
-/*.md
-!/README.md
-!/README.es.md
-!/CHANGELOG.md
-
-# PDFs de compilación intermedia en la raíz
-/*.pdf
-TFM_Completo.pdf
-TFM_JesusSolisOrtega.pdf
-TFM_JesusSolisOrtega_DEFINITIVO.pdf
-
-# Artefactos y documentación administrativa de la memoria
+# ── Thesis (published in release v1.0.0; local working copy only) ──
+/memoria/
 /img/
-memoria/diagrams_cache/
-memoria/portada.pdf
-memoria/portada_oficial.pdf
-memoria/portada_oficial_en.pdf
-memoria/INFORME_REVISION_TUTOR.md
-memoria/Guia de TFM*.pdf
-memoria/plantillas/
-memoria/presentation/
+/*.pdf
 informe de cambios.md
-
-# Scripts de compilación documental del TFM (no requeridos para desarrollo/reproducibilidad)
 scripts/actualizar_indices_con_paginas.py
+scripts/actualizar_paginas_indice.py
 scripts/combinar_tfm_y_toc.py
 scripts/ensamblar_pdf_definitivo.py
 scripts/generar_portada_pdf.py
 scripts/reordenar_citas.py
 
-# Bases de datos SQLite
+# ── Root Markdown: only the project documents are versioned ───
+/*.md
+!/README.md
+!/README.es.md
+!/CHANGELOG.md
+
+# ── SQLite databases ──────────────────────────────────────────
 *.db
 *.sqlite
 *.sqlite3
 
-# Informe metamórfico de ejecuciones locales (no sobrescribe la evidencia versionada)
+# Metamorphic report of local runs (does not overwrite the versioned evidence)
 demos/metamorphic_results/report_real_llm_latest.txt
 
 # ── Functional evaluation runs (scripts/run_evaluation.sh) ─────
@@ -96,5 +82,5 @@ demos/evaluation/runs/*/backend.log
 demos/evaluation/runs/*/stderr.log
 demos/evaluation/runs/*/manifests/
 
-# Hoja de ruta personal posterior al TFM (no versionada)
+# Personal roadmap (not versioned)
 HOJA_DE_RUTA.md
