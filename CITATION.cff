@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software or its evaluation results, please cite it as below."
+type: software
+title: "Agentic Deployer: Internal Developer Platform on OpenShift Governed by AI Agents and the MCP Protocol"
+abstract: >-
+  Agentic Deployer delegates the interpretation of infrastructure requests to LLM
+  agents while a deterministic hexagonal core, a service-specific Model Context
+  Protocol (MCP) tool catalog and mandatory Human-In-The-Loop approval govern what
+  reaches the cluster. Version 1.0.0 accompanies the author's Master's thesis and
+  includes a reproducible evaluation of 24 local and cloud language models.
+authors:
+  - family-names: "Solís Ortega"
+    given-names: "Jesús"
+version: 1.0.0
+date-released: 2026-12-13
+license: AGPL-3.0-only
+repository-code: "https://github.com/JesusSolisOrtega/agentic-deployer"
+keywords:
+  - model context protocol
+  - llm agents
+  - internal developer platform
+  - human-in-the-loop
+  - hexagonal architecture
+  - metamorphic testing
+  - kubernetes
+  - openshift
