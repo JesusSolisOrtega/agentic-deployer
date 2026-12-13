@@ -2,7 +2,7 @@
 set -e
 
 echo "=========================================="
-echo " Instalador del Agentic Deployer (TFM)"
+echo " Instalador de Agentic Deployer"
 echo "=========================================="
 
 # Comprobar versión de Python

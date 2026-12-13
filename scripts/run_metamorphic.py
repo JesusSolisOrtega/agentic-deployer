@@ -1,4 +1,4 @@
-"""Runs a metamorphic battery against several real models (thesis §8.4 and §9.3.1).
+"""Runs a metamorphic battery against several real models (see docs/evaluation.md).
 
 Two batteries, chosen with --battery:
 

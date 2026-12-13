@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reproduces the functional evaluation of the agent (Chapter 9) in one command.
+# Reproduces the functional evaluation of the agent (docs/evaluation.md) in one command.
 #
 #   scripts/run_evaluation.sh                       # every model of scripts/evaluation_models.tsv
 #   scripts/run_evaluation.sh --groups local --pull # local models only, pulling the missing ones

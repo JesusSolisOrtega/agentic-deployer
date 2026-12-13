@@ -6,7 +6,7 @@
 # A model whose key or CLI is missing is skipped and reported, not scored.
 
 # Local models (Ollama, Q4; hf.co/ tags are pulled from Hugging Face). On the 6 GB test GPU the
-# 7-9B models do not fit entirely and Ollama runs part of them on the CPU (thesis §9.3.2).
+# 7-9B models do not fit entirely and Ollama runs part of them on the CPU.
 local   inprocess    ollama   qwen2.5:7b                                                0
 local   inprocess    ollama   qwen2.5-coder:7b                                          0
 local   inprocess    ollama   llama3.2:latest                                           0

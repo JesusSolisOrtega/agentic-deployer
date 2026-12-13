@@ -1,4 +1,4 @@
-"""Measures the deterministic part of a request (thesis §9.2.5): validator, registration, approval.
+"""Measures the deterministic part of a request: validator, registration, approval.
 
     python scripts/benchmark_backend.py              # 200 requests
     python scripts/benchmark_backend.py --requests 1000

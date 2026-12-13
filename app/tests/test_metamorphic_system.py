@@ -1,5 +1,5 @@
 """
-Metamorphic battery under production conditions (thesis §8.4 and §9.3.1).
+Metamorphic battery under production conditions (see docs/evaluation.md).
 
 test_metamorphic.py measures the raw model: a generic tool, no system prompt.
 This battery measures the model the way the chat uses it:

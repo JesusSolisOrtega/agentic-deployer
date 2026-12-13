@@ -1,15 +1,15 @@
-"""Captures the screenshots of the thesis (Figures 17 and 19) from the running system.
+"""Captures the screenshots of the README and docs/ from the running system.
 
     python scripts/capture_screenshots.py                      # default local model (Granite 4.0 H-Tiny)
     python scripts/capture_screenshots.py --model hf.co/ibm-granite/granite-4.0-h-tiny-GGUF:Q4_K_M
 
 The script starts a throwaway backend and the chat (Streamlit, MCP over stdio),
 seeds the backend with a few decided requests so the dashboard counters are not
-empty, asks the agent for the congress website (Chapter 9, scenario 1) through the
+empty, asks the agent for the congress website (case study 1) through the
 real chat page, and photographs:
 
-    memoria/img/chat_hitl_notification.png   the chat with the "Mis solicitudes pendientes" panel
-    memoria/img/dashboard_hitl.png           the HITL dashboard with that request pending
+    docs/img/chat_hitl_notification.png   the chat with the "Mis solicitudes pendientes" panel
+    docs/img/dashboard_hitl.png           the HITL dashboard with that request pending
 
 Needs Ollama and Playwright's Chromium (`playwright install chromium`).
 """
@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT))
 
 from app.agent_layer.agent import DEFAULT_OLLAMA_MODEL  # noqa: E402
 
-IMAGES = ROOT / "memoria" / "img"
+IMAGES = ROOT / "docs" / "img"
 REQUEST = ("Hola, necesito publicar la web del congreso de Inteligencia Artificial 2026 del "
            "departamento. Esperamos unos 200 asistentes. ¿Puedes gestionarlo?")
 NGINX = "docker.io/nginxinc/nginx-unprivileged:1.31-alpine"

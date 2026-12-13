@@ -2,7 +2,8 @@
 
 [English version](README.md)
 
-Ejecuciones de `scripts/run_metamorphic.py` (memoria, §8.4.3 y §9.3.1). Cada carpeta contiene
+Ejecuciones de `scripts/run_metamorphic.py`, resumidas en [`docs/evaluation.md`](../../docs/evaluation.md)
+(las referencias a secciones remiten a la memoria de la versión [v1.0.0](https://github.com/JesusSolisOrtega/agentic-deployer/releases/tag/v1.0.0), §8.4.3 y §9.3.1). Cada carpeta contiene
 un fichero JUnit por modelo y `summary.md`; en la batería en condiciones de producción, cada
 relación fallida registra la llamada (o el texto de la respuesta) de las dos peticiones.
 

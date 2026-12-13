@@ -1,5 +1,5 @@
 """
-Functional evaluation of the conversational agent with real LLMs (Chapter 9).
+Functional evaluation of the conversational agent with real LLMs.
 
 Runs the same realistic researcher conversations against a model and scores
 them against the real backend: which tool was called, whether the backend

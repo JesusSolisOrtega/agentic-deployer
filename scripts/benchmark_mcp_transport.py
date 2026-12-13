@@ -1,4 +1,4 @@
-"""Measures the cost of each MCP transport per tool call (thesis §6.1.2).
+"""Measures the cost of each MCP transport per tool call.
 
 The call is `deploy_database` with an engine the catalog does not offer: the
 server answers it without contacting the backend, so the time measured is the

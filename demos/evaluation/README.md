@@ -65,7 +65,7 @@ failures. `--summary` applies this criterion to results already stored as well.
 
 | Folder | Contents |
 |---|---|
-| `runs/2026-12-13-final-local`, `runs/2026-12-13-final-cloud`, `runs/2026-12-13-final-local-granite42` | **Final version** of the catalog and the prompt (Tables 33 and 34 of the thesis); Granite 4.2 3B and 8B were added afterwards with the same configuration. The cloud run was made in parallel per provider (`providers/`); Qwen3.8 was repeated after Groq's daily quota ran out |
+| `runs/2026-12-13-final-local`, `runs/2026-12-13-final-cloud`, `runs/2026-12-13-final-local-granite42` | **Final version** of the catalog and the prompt (Tables 33 and 34 of the [v1.0.0 thesis](https://github.com/JesusSolisOrtega/agentic-deployer/releases/tag/v1.0.0)); Granite 4.2 3B and 8B were added afterwards with the same configuration. The cloud run was made in parallel per provider (`providers/`); Qwen3.8 was repeated after Groq's daily quota ran out |
 | `runs/2026-12-13-local-stdio` | Local models with the previous catalog, over *stdio* |
 | `runs/2026-12-13-mcp-stdio` | Three models over *stdio*, to compare with the in-process mode |
 | `runs/2026-12-12`, `runs/2026-12-12-ollama-0.40`, `runs/2026-12-12-mimo-chatml` | First runs, in process (Ollama 0.35.1 and 0.40.22; MiMo with the ChatML template) |

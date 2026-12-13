@@ -1,4 +1,4 @@
-"""Records the four case studies of the thesis (Chapter 9, §9.2) with the real system.
+"""Records the four end-to-end case studies (docs/evaluation.md) with the real system.
 
 Each scenario is a researcher conversation with the chat's agent: the same system
 prompt (chat_app.SYSTEM_PROMPT), the same MCP client (stdio by default) and the

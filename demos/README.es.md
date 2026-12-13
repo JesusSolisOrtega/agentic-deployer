@@ -4,7 +4,7 @@
   <b><a href="README.md">English Version</a></b> | <b>Versión en Español</b>
 </p>
 
-Este directorio contiene la evidencia empírica citada en el **Capítulo 9** de la memoria. Todos los artefactos se generan con scripts del repositorio contra el sistema real: el mismo agente, el mismo cliente MCP y el mismo backend que usa el chat.
+Este directorio contiene la evidencia empírica de la evaluación resumida en [`docs/evaluation.md`](../docs/evaluation.md). Las referencias a secciones (§) remiten a la memoria de la versión [v1.0.0](https://github.com/JesusSolisOrtega/agentic-deployer/releases/tag/v1.0.0), que analiza estos resultados en detalle (Capítulo 9). Todos los artefactos se generan con scripts del repositorio contra el sistema real: el mismo agente, el mismo cliente MCP y el mismo backend que usa el chat.
 
 ---
 

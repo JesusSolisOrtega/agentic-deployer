@@ -2,7 +2,8 @@
 
 [Versión en español](README.es.md)
 
-Runs of `scripts/run_metamorphic.py` (thesis §8.4.3 and §9.3.1). Each folder holds one JUnit
+Runs of `scripts/run_metamorphic.py`, summarized in [`docs/evaluation.md`](../../docs/evaluation.md)
+(section references point to the thesis of release [v1.0.0](https://github.com/JesusSolisOrtega/agentic-deployer/releases/tag/v1.0.0), §8.4.3 and §9.3.1). Each folder holds one JUnit
 file per model and `summary.md`; in the production battery, each failed relation records
 the call (or the reply text) of both requests.
 

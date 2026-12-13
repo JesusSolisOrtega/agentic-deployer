@@ -4,7 +4,7 @@
   <b>English Version</b> | <b><a href="README.es.md">Versión en Español</a></b>
 </p>
 
-This directory holds the empirical evidence cited in **Chapter 9** of the thesis. Every artifact is produced by a repository script against the real system: the same agent, MCP client and backend the chat uses.
+This directory holds the empirical evidence of the evaluation summarized in [`docs/evaluation.md`](../docs/evaluation.md). The section references (§) point to the thesis of release [v1.0.0](https://github.com/JesusSolisOrtega/agentic-deployer/releases/tag/v1.0.0), which discusses these results in full (Chapter 9). Every artifact is produced by a repository script against the real system: the same agent, MCP client and backend the chat uses.
 
 ---
 

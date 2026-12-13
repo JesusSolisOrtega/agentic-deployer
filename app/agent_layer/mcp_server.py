@@ -113,8 +113,9 @@ def _calculate_congress_resources(expected_traffic: str) -> dict[str, str]:
 
 # Generic words that users put before a name: "departamento de Matemáticas" and
 # "Matemáticas" are the same department, "proyecto genómica" and "genómica" the
-# same project. Models keep or drop them at random (metamorphic battery, thesis
-# §9.3.1), so the tools remove them before building the service name.
+# same project. Models keep or drop them at random (production metamorphic
+# battery, docs/evaluation.md), so the tools remove them before building the
+# service name.
 _GENERIC_PREFIXES = {
     "department": re.compile(r"^(?:el\s+|the\s+)?(?:departamento|dpto\.?|department|dept\.?)(?:\s+(?:de|of))?\s+",
                              re.IGNORECASE),
@@ -297,8 +298,8 @@ def deploy_database(
     version: Annotated[str, Field(description="Version of the database (e.g. 15, 8.0, 7.2).")],
     storage_gb: Annotated[int, Field(ge=1, description="Requested storage in GB.")],
     # Required: without it every database of an engine got the same generic name
-    # ("mysql-db"), so requests of different groups collided (metamorphic battery,
-    # thesis §9.3.1). If the user has not said it, the model must ask.
+    # ("mysql-db"), so requests of different groups collided (production metamorphic
+    # battery, docs/evaluation.md). If the user has not said it, the model must ask.
     project_name: Annotated[
         str,
         Field(description="Project or research group that owns the database; it names the service."),

@@ -65,7 +65,7 @@ a hacer preguntas. `--summary` aplica este criterio también a los resultados ya
 
 | Carpeta | Contenido |
 |---|---|
-| `runs/2026-12-13-final-local`, `runs/2026-12-13-final-cloud`, `runs/2026-12-13-final-local-granite42` | **Versión final** del catálogo y del *prompt* (Tablas 33 y 34 de la memoria); Granite 4.2 3B y 8B se añadieron después con la misma configuración. La de la nube se ejecutó en paralelo por proveedor (`providers/`); Qwen3.8 se repitió al agotarse la cuota diaria de Groq |
+| `runs/2026-12-13-final-local`, `runs/2026-12-13-final-cloud`, `runs/2026-12-13-final-local-granite42` | **Versión final** del catálogo y del *prompt* (Tablas 33 y 34 de la [memoria de la v1.0.0](https://github.com/JesusSolisOrtega/agentic-deployer/releases/tag/v1.0.0)); Granite 4.2 3B y 8B se añadieron después con la misma configuración. La de la nube se ejecutó en paralelo por proveedor (`providers/`); Qwen3.8 se repitió al agotarse la cuota diaria de Groq |
 | `runs/2026-12-13-local-stdio` | Modelos locales con el catálogo anterior, por *stdio* |
 | `runs/2026-12-13-mcp-stdio` | Tres modelos por *stdio* para comparar con el modo en proceso |
 | `runs/2026-12-12`, `runs/2026-12-12-ollama-0.40`, `runs/2026-12-12-mimo-chatml` | Primeras ejecuciones, en proceso (Ollama 0.35.1 y 0.40.22; MiMo con plantilla ChatML) |
