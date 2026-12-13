@@ -12,7 +12,7 @@
 **Trabajo de Fin de Máster (TFM)**  
 *Máster Universitario en Ingeniería del Software: Cloud, Datos y Gestión TI*  
 *Escuela Internacional de Posgrado — Universidad de Sevilla*  
-**Autor:** Jesús Solís Ortega | **Tutor:** Dr. Manuel Resinas Arias de Reyna  
+**Autor:** Jesús Solís Ortega  
 **Convocatoria:** Curso Académico 2025/2026  
 
 ---

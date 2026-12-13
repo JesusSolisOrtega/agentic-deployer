@@ -12,7 +12,7 @@
 **Master's Thesis (TFM)**  
 *Master's Degree in Software Engineering: Cloud, Data and IT Management*  
 *International Postgraduate School — University of Seville*  
-**Author:** Jesús Solís Ortega | **Advisor:** Dr. Manuel Resinas Arias de Reyna  
+**Author:** Jesús Solís Ortega  
 **Academic Year:** 2025/2026  
 
 ---
