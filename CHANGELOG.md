@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README presents the project as a product; details live in `docs/`.
 - The package is named `agentic-deployer` in `pyproject.toml`.
 - Screenshots are captured into `docs/img/`.
+- Supported ranges include openai 3, pytest 9, pytest-cov 7 and mypy 2.
+- Dependabot leaves `requirements-lock.txt` untouched and only changes
+  `requirements.txt` when a release falls outside the supported range.
 
 ### Removed
 - The thesis and its tooling (index page script, `test_mutmut.ini`) from the main

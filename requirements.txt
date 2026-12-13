@@ -9,19 +9,19 @@ pyyaml>=6,<7
 streamlit>=1.45,<2
 mcp>=2,<3
 ollama>=0.6,<1    # Native Ollama client (Zero Data Retention, free local LLM)
-openai>=2,<3  # OpenAI API + Ollama /v1 compatibility (evaluated with 2.54)
+openai>=2,<4  # OpenAI API + Ollama /v1 compatibility (evaluated with 2.54, tested with 3.68)
 litellm>=1.40.0    # Universal Proxy for Cohere, Anthropic, etc.
 python-dotenv>=1,<2  # Loads .env in the chat interface
 
 # Testing
-pytest>=8,<9
+pytest>=8,<10
 hypothesis>=6.100,<7
-pytest-cov>=6,<7
+pytest-cov>=6,<8
 pytest-playwright>=0.7,<1
 
 # QA / Análisis estático
 ruff>=0.11,<1
-mypy>=1.15,<2
+mypy>=1.15,<3
 types-PyYAML>=6,<7
 locust>=2,<3
 mutmut>=3.0,<4

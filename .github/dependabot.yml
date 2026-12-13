@@ -2,6 +2,11 @@ version: 2
 updates:
   - package-ecosystem: pip
     directory: /
+    # requirements-lock.txt pins the v1.0.0 evaluation environment and must not change.
+    exclude-paths:
+      - requirements-lock.txt
+    # Only touch requirements.txt when a release falls outside the supported range.
+    versioning-strategy: increase-if-necessary
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
