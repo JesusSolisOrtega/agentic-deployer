@@ -87,7 +87,9 @@ max-complexity = 15
 # mypy  (análisis estático de tipado)
 # ---------------------------------------------------------------------------
 [tool.mypy]
-python_version = "3.11"
+# The project runs on Python 3.12 (CI, local environment and README). Checking with the
+# 3.12 grammar is also required by recent third-party stubs (numpy 2.5 uses `type` statements).
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
